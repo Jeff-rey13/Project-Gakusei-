@@ -61,3 +61,7 @@ Chosen: `DenseIndex` accepts any object with `encode(texts, is_query)`; the real
 ## 15. Reciprocal rank fusion with k = 60, 50 candidates per method
 
 Chosen: RRF over the top 50 of BM25 and of embeddings. Alternative: a weighted sum of normalised scores (for example 0.5 × BM25 + 0.5 × cosine). Score normalisation depends on the query (min-max over one result list) and needs a tuned weight that would overfit the benchmark; RRF has one constant, taken from the paper rather than tuned on our data, and only needs ranks. Searching 50 deep lets a passage that one method ranks low still surface when the other method ranks it high.
+
+## 16. Cross-encoder re-ranks only hybrid's top 20
+
+Chosen: `ms-marco-MiniLM-L-6-v2` scores the top 20 hybrid candidates. Alternative: re-rank everything, or use a larger re-ranker such as `bge-reranker-base`. A cross-encoder runs the full model once per (query, passage) pair, so cost grows with depth; 20 keeps a question to a few hundred milliseconds on CPU while the gold passage is almost always already in hybrid's top 20. The six-layer MiniLM is the smallest model trained on MS MARCO relevance and is Apache-2.0 licensed.

@@ -1,22 +1,5 @@
-import numpy as np
-from numpy.typing import NDArray
-
 from engine.retrieval.dense import DenseIndex
-
-# A toy "embedding": counts of three marker words, normalised.
-VOCAB = ("owl", "tea", "cat")
-
-
-class BagOfWords:
-    def __init__(self) -> None:
-        self.queries: list[str] = []
-
-    def encode(self, texts: list[str], *, is_query: bool) -> NDArray[np.float32]:
-        if is_query:
-            self.queries.extend(texts)
-        rows = np.array([[t.lower().count(w) for w in VOCAB] for t in texts], dtype=np.float32)
-        norms = np.linalg.norm(rows, axis=1, keepdims=True)
-        return (rows / np.where(norms == 0, 1, norms)).astype(np.float32)
+from tests.engine.fakes import BagOfWords
 
 
 def test_ranks_by_cosine_similarity() -> None:

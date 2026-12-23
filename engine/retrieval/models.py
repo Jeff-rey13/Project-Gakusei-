@@ -34,3 +34,26 @@ class BgeEncoder:
 @cache
 def embedder() -> Encoder:
     return BgeEncoder()
+
+
+class Scorer(Protocol):
+    def score(self, query: str, passages: list[str]) -> list[float]:
+        """Relevance of each passage to the query; higher is better."""
+        ...
+
+
+class MiniLMScorer:
+    def __init__(self) -> None:
+        from sentence_transformers import CrossEncoder
+
+        self._model = CrossEncoder(RERANK_MODEL, device="cpu")
+
+    def score(self, query: str, passages: list[str]) -> list[float]:
+        if not passages:
+            return []
+        return [float(s) for s in self._model.predict([(query, p) for p in passages])]
+
+
+@cache
+def reranker() -> Scorer:
+    return MiniLMScorer()
