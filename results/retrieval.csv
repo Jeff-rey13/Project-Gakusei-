@@ -1,0 +1,9 @@
+dataset,method,queries,recall@1,recall@5,recall@10,mrr@10,median_ms
+squad_v1,bm25,500,0.776,0.91,0.948,0.8359,0.1
+squad_v1,embeddings,500,0.702,0.898,0.938,0.7868,14.5
+squad_v1,hybrid,500,0.784,0.94,0.968,0.8546,14.9
+squad_v1,rerank,500,0.888,0.966,0.978,0.924,249.5
+scifact,bm25,300,0.545,0.7454,0.8122,0.6549,0.3
+scifact,embeddings,300,0.5809,0.7697,0.8226,0.6846,29.7
+scifact,hybrid,300,0.5659,0.7929,0.8469,0.6861,28.6
+scifact,rerank,300,0.5607,0.7677,0.8391,0.6704,1077.8

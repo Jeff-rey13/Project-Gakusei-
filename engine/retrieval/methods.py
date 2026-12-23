@@ -29,9 +29,10 @@ class RetrievalMethods:
         texts: Sequence[str],
         encoder: Encoder | None = None,
         scorer: Scorer | None = None,
+        dense: Index | None = None,
     ) -> "RetrievalMethods":
         bm25 = BM25Index(ids, texts)
-        dense = DenseIndex(ids, texts, encoder)
+        dense = dense or DenseIndex(ids, texts, encoder)
         hybrid = HybridIndex(bm25, dense)
         rerank = RerankIndex(hybrid, dict(zip(ids, texts, strict=True)), scorer)
         return cls(bm25, dense, hybrid, rerank)

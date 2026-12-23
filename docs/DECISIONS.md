@@ -73,3 +73,7 @@ Chosen: skip the model entirely when the best cross-encoder score is below a cal
 ## 18. Counting questions are answered by code
 
 Chosen: "how many times does X appear" is answered by a whole-word, case-insensitive count over every page, with a per-page breakdown; other whole-document questions ("list every...") get an honest "needs the whole document" reply. Alternative: let the model count from the top passages. It only sees five passages, so any count it gives is a guess.
+
+## 19. The benchmark chunks corpora like the app and scores documents, not chunks
+
+Chosen: every corpus goes through the app's own 200/40 chunker; each method returns its top 20 chunks, which are mapped back to their documents (keeping each document's best rank) before recall and MRR are computed. Alternative: index whole SQuAD paragraphs and SciFact abstracts. Whole documents would measure a system we don't ship; chunk-level scoring would count a document twice when two of its chunks rank highly.

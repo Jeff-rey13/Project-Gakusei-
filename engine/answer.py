@@ -13,7 +13,6 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
-from engine.llm import LLM
 from engine.prompts import Prompt, load_prompt
 
 NOT_FOUND = "I couldn't find this in your documents."
@@ -23,6 +22,10 @@ NOT_FOUND_SCORE = 0.0
 MIN_QUOTE_WORDS = 3
 
 Status = Literal["answered", "unverified", "not_found", "error"]
+
+
+class Generator(Protocol):
+    def generate(self, system: str, user: str) -> str: ...
 
 
 class Passage(Protocol):
@@ -46,6 +49,7 @@ class Answer:
     citations: tuple[Citation, ...] = ()
     status: Status = "answered"
     dropped_citations: int = 0
+    short_answer: str = ""
 
 
 def is_answerable(top_score: float | None, threshold: float = NOT_FOUND_SCORE) -> bool:
@@ -76,7 +80,7 @@ def build_messages(question: str, passages: Sequence[Passage], prompt: Prompt) -
 
 
 def answer(
-    question: str, passages: Sequence[Passage], llm: LLM, prompt: Prompt | None = None
+    question: str, passages: Sequence[Passage], llm: Generator, prompt: Prompt | None = None
 ) -> Answer:
     if not passages:
         return Answer(NOT_FOUND, status="not_found")
@@ -88,6 +92,7 @@ def parse_reply(raw: str, passages: Sequence[Passage]) -> Answer:
     try:
         reply = json.loads(raw)
         text = reply.get("answer")
+        short = reply.get("short_answer")
         cited = reply.get("citations") or []
     except (ValueError, AttributeError):
         return Answer(
@@ -117,7 +122,9 @@ def parse_reply(raw: str, passages: Sequence[Passage]) -> Answer:
         return f"{m[1]}[{new}]" if new else ""
 
     text = re.sub(r"(\s*)\[(\d+)\]", remap, text).strip()
-    return Answer(text, tuple(citations), "answered" if citations else "unverified", dropped)
+    status: Status = "answered" if citations else "unverified"
+    short = short.strip() if isinstance(short, str) else ""
+    return Answer(text, tuple(citations), status, dropped, short or text)
 
 
 def _citation_fields(item: object) -> tuple[int | None, str]:

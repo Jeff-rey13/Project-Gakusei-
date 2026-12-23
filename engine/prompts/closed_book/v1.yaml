@@ -1,0 +1,6 @@
+# The benchmark's floor: the model answers from memory, with no passages at all.
+system: |
+  Answer the question from your own knowledge.
+  Reply with JSON only: {"short_answer": "<the answer in as few words as possible>"}
+user: |
+  Question: {question}
