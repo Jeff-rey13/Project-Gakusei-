@@ -148,3 +148,25 @@ def test_only_pdfs_are_served_back_and_never_as_html(client: TestClient) -> None
 
 def test_responses_carry_a_strict_csp(client: TestClient) -> None:
     assert "default-src 'none'" in client.get("/health").headers["content-security-policy"]
+
+
+def test_summary_questions_read_the_opening_passages(
+    client: TestClient, model: ScriptedLLM
+) -> None:
+    model.reply = quoting("It is about owls [1].", "The owl hunts at night.").reply
+    upload(client, "owls.txt", OWL_PAGE.encode())
+    body = client.post("/api/ask", json={"question": "what does my source say?"}).json()
+    assert body["status"] == "answered"
+    assert body["citations"][0]["file_name"] == "owls.txt"
+    assert body["working"] == {} and body["used_method"] is None
+
+
+def test_questions_about_the_files_are_answered_in_code(
+    client: TestClient, model: ScriptedLLM
+) -> None:
+    upload(client, "owls.txt", OWL_PAGE.encode())
+    upload(client, "tea.txt", TEA_PAGE.encode())
+    body = client.post("/api/ask", json={"question": "2 source uploaded right?"}).json()
+    assert body["status"] == "counted"
+    assert body["text"] == "You have 2 sources selected: owls.txt (1 page) and tea.txt (1 page)."
+    assert model.calls == []

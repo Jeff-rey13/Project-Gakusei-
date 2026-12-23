@@ -22,6 +22,7 @@ from engine.compare import diff, document_lines, explain
 from engine.fulltext import NEEDS_WHOLE_DOCUMENT, count_term, needs_whole_document
 from engine.llm import LLM, LLMError
 from engine.loaders import FileKind, Page, page_warnings, sniff
+from engine.overview import inventory, is_inventory, is_overview, opening_chunks
 from engine.prompts import load_prompt
 from engine.retrieval import Hit
 from engine.retrieval.dense import DenseIndex
@@ -247,6 +248,38 @@ def create_app(services: Services | None = None) -> FastAPI:
             raise HTTPException(400, "Upload and select at least one file first.")
         question = body.question.strip()
 
+        def respond(
+            passages: list[Chunk], working: dict[str, list[PassageOut]], method: str | None
+        ) -> AskOut:
+            llm = svc.llm()
+            key = (question.lower(), tuple(c.id for c in passages), ANSWER_PROMPT.id, llm.name)
+            cached = key in s.answers
+            if not cached:
+                try:
+                    s.answers[key] = answer(question, passages, llm, ANSWER_PROMPT)
+                except LLMError as exc:
+                    log.warning("answer model error: %s", type(exc).__name__)
+                    raise HTTPException(503, "The answer model is unavailable right now.") from exc
+            result: Answer = s.answers[key]
+            by_id = {c.id: c for c in passages}
+            citations = [_citation(s, by_id[c.chunk_id], c.quote) for c in result.citations]
+            return AskOut(
+                status=result.status,
+                text=_renumber(result.text, citations),
+                citations=citations,
+                working=working,
+                used_method=method,
+                cached=cached,
+            )
+
+        if is_inventory(question):
+            return AskOut(status="counted", text=inventory([(f.name, len(f.pages)) for f in files]))
+        if is_overview(question):
+            opening = opening_chunks([f.chunks for f in files])
+            if not opening:
+                return AskOut(status="not_found", text="The selected files have no readable text.")
+            return respond(opening, {}, None)
+
         if needs_whole_document(question):
             counted = count_term(question, [(f.name, p) for f in files for p in f.pages])
             if counted:
@@ -267,25 +300,7 @@ def create_app(services: Services | None = None) -> FastAPI:
         if not is_answerable(top[0].score if top else None):
             return AskOut(status="not_found", text=NOT_FOUND, working=shown, used_method="rerank")
 
-        llm = svc.llm()
-        key = (question.lower(), tuple(h.id for h in top), ANSWER_PROMPT.id, llm.name)
-        cached = key in s.answers
-        if not cached:
-            try:
-                s.answers[key] = answer(question, [chunks[h.id] for h in top], llm, ANSWER_PROMPT)
-            except LLMError as exc:
-                log.warning("answer model error: %s", type(exc).__name__)
-                raise HTTPException(503, "The answer model is unavailable right now.") from exc
-        result: Answer = s.answers[key]
-        citations = [_citation(s, chunks[c.chunk_id], c.quote) for c in result.citations]
-        return AskOut(
-            status=result.status,
-            text=_renumber(result.text, citations),
-            citations=citations,
-            working=shown,
-            used_method="rerank",
-            cached=cached,
-        )
+        return respond([chunks[h.id] for h in top], shown, "rerank")
 
     @app.post("/api/compare")
     def compare(s: CurrentSession, body: CompareIn) -> CompareOut:

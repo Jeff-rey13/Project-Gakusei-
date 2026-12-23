@@ -109,3 +109,7 @@ Chosen: three small CSS utilities (`glass`, `glass-strong`, `glass-inset`) built
 ## 27. A three-pane notebook layout: sources, chat, viewer
 
 Chosen: sources on the left, the chat in the middle, and the cited page or the compare tool on the right, so a citation opens next to the answer that made it. On phones the three panes become tabs. Alternative: the single column with a pop-up citation viewer we had first. The pop-up covered the answer you were checking; side by side, reading an answer and checking its quote happen together, which is the whole point of the app. Page state moved into one `useNotebook` hook so the panes share it without prop chains.
+
+## 28. Summary and file questions skip search instead of being refused
+
+Chosen: questions about the session's files ("how many sources?") are answered in code from the file list, and summary questions ("what does my source say?") send the model the opening passages of each selected file, taking turns between files. Alternative: let them fall through to search, where no passage matches a vague question, the re-ranker scores everything low, and the not-found gate refuses. That refusal was technically honest but wrong for the user: the answer is in the documents, it just isn't in one passage. The quote check still runs on summaries, so they keep their citations, and "Show working" is empty because no search ran.

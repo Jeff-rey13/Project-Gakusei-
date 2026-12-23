@@ -10,11 +10,8 @@ import { AnswerCard } from "./AnswerCard";
 import { Panel } from "./Panel";
 import { DEMO_NOTICE } from "./PrivacyPanel";
 
-const SUGGESTIONS = [
-  "What is this document about?",
-  "What are the main conclusions?",
-  "Which numbers or dates stand out?",
-];
+// The first two take the overview route on the server; the third shows a counting question.
+const SUGGESTIONS = ["Summarise my sources", "What are the main points?", "Which sources do I have?"];
 
 type Props = { notebook: Notebook; onOpenCitation: (c: Citation) => void; className: string };
 
@@ -71,7 +68,7 @@ export function ChatPanel({ notebook, onOpenCitation, className }: Props) {
             </h3>
             <p className="text-sm text-slate-600">
               {files.length
-                ? "Every answer cites the page and quotes it word for word. If it isn't in your sources, Gakusei says so."
+                ? "Every answer cites the page and quotes it word for word. Specific questions work best, and if the answer isn't in your sources, Gakusei says so."
                 : "Add a PDF, DOCX or TXT file under Sources, then ask questions about it in plain English."}
             </p>
             {files.length > 0 && (

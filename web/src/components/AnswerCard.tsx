@@ -64,6 +64,12 @@ export function AnswerCard({ question, answer, onOpenCitation }: Props) {
         )}
       </p>
 
+      {answer.status === "not_found" && (
+        <p className="text-xs text-slate-500">
+          Try a more specific question that uses words from the document, or ask for a summary.
+        </p>
+      )}
+
       {answer.citations.length > 0 && (
         <ol className="space-y-1 text-sm">
           {answer.citations.map((c) => (
