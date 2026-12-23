@@ -1,0 +1,83 @@
+"use client";
+
+import { Library, Loader2, Upload } from "lucide-react";
+import { useRef, useState } from "react";
+import type { Notebook } from "@/lib/useNotebook";
+import { FileList } from "./FileList";
+import { Panel } from "./Panel";
+
+export function SourcesPanel({ notebook, className }: { notebook: Notebook; className: string }) {
+  const { files, selected, uploading, upload, remove, removeAll, toggle, selectAll } = notebook;
+  const input = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const allOn = files.length > 0 && selected.size === files.length;
+
+  const take = (list: FileList | null) => {
+    if (list?.length) void upload(list);
+    if (input.current) input.current.value = "";
+  };
+
+  return (
+    <Panel
+      title="Sources"
+      icon={Library}
+      className={className}
+      action={
+        files.length > 0 && (
+          <button type="button" onClick={removeAll} className="text-xs text-red-700 hover:underline">
+            Delete my files
+          </button>
+        )
+      }
+    >
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
+        <label
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            take(e.dataTransfer.files);
+          }}
+          className={`flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-dashed px-4 py-5 text-center transition-colors ${
+            dragging ? "border-indigo-500 bg-indigo-50/70" : "border-indigo-200 hover:border-indigo-400 hover:bg-white/50"
+          }`}
+        >
+          {uploading ? (
+            <Loader2 aria-hidden className="h-6 w-6 animate-spin text-indigo-600" />
+          ) : (
+            <Upload aria-hidden className="h-6 w-6 text-indigo-600" />
+          )}
+          <span className="text-sm font-medium">{uploading ? "Reading…" : "Add sources"}</span>
+          <span className="text-xs text-slate-500">Drop or browse · PDF, DOCX, TXT</span>
+          <span className="text-[11px] text-slate-400">Up to 5 files, 10 MB each, 300 pages</span>
+          <input
+            ref={input}
+            type="file"
+            multiple
+            accept=".pdf,.docx,.txt,application/pdf,text/plain"
+            className="sr-only"
+            disabled={uploading}
+            onChange={(e) => take(e.target.files)}
+          />
+        </label>
+
+        {files.length > 1 && (
+          <label className="flex items-center gap-2 px-3 text-xs text-slate-600">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-indigo-600"
+              checked={allOn}
+              onChange={() => selectAll(!allOn)}
+            />
+            Select all sources
+          </label>
+        )}
+        <FileList files={files} selected={selected} onToggle={toggle} onRemove={remove} />
+      </div>
+    </Panel>
+  );
+}

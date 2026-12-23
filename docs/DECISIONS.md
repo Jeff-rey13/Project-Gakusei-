@@ -105,3 +105,7 @@ Chosen: a Compose file with four services (Ollama, a one-off model pull, the API
 ## 26. Glass look from plain Tailwind, motion from the `motion` library
 
 Chosen: three small CSS utilities (`glass`, `glass-strong`, `glass-inset`) built on `backdrop-filter`, and Motion (MIT) for the animations: answers sliding in, panels opening to their real height, the citation viewer rising from the bottom. Alternatives: a glass component kit, or SVG "liquid glass" refraction. Glass kits wrap the same few CSS lines in a dependency, and refraction filters only render properly in Chromium and stutter on phones. Only the large panels blur (smaller surfaces get tint only), the blur is lighter below 640 px, and the page falls back to solid panels and no movement when the device asks for reduced transparency or reduced motion.
+
+## 27. A three-pane notebook layout: sources, chat, viewer
+
+Chosen: sources on the left, the chat in the middle, and the cited page or the compare tool on the right, so a citation opens next to the answer that made it. On phones the three panes become tabs. Alternative: the single column with a pop-up citation viewer we had first. The pop-up covered the answer you were checking; side by side, reading an answer and checking its quote happen together, which is the whole point of the app. Page state moved into one `useNotebook` hook so the panes share it without prop chains.

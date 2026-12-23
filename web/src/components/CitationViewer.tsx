@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { api, type Citation, type FileInfo } from "@/lib/api";
@@ -56,56 +57,44 @@ export function CitationViewer({ citation, file, onClose }: Props) {
     };
   }, [citation, isPdf]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
   return (
-    <motion.div
-      role="dialog"
-      aria-label="Citation"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-      className="fixed inset-0 z-10 flex items-end bg-slate-900/25 backdrop-blur-sm sm:items-center"
-    >
-      <motion.div
-        initial={{ opacity: 0, y: 40, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 40, scale: 0.97 }}
-        className="glass-strong mx-auto max-h-[90vh] w-full max-w-3xl overflow-auto rounded-t-3xl p-5 sm:rounded-3xl"
-      >
-        <div className="mb-3 flex items-start gap-4">
-          <p className="flex-1 text-sm">
-            <strong>
-              [{citation.number}] {citation.file_name}, page {citation.page}
-            </strong>
-            <br />
-            <q className="text-slate-700">{citation.quote}</q>
-          </p>
-          <button type="button" onClick={onClose} className="glass-inset rounded-full px-3 py-1 text-sm">
-            Close
-          </button>
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
+      <div className="flex items-start gap-3 rounded-2xl bg-white/70 p-3 ring-1 ring-white">
+        <p className="min-w-0 flex-1 text-sm">
+          <strong className="block truncate">
+            [{citation.number}] {citation.file_name} · page {citation.page}
+          </strong>
+          <q className="text-slate-700">{citation.quote}</q>
+        </p>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close page"
+          className="rounded-full p-1 text-slate-500 transition-colors hover:bg-white hover:text-slate-900"
+        >
+          <X aria-hidden className="h-4 w-4" />
+        </button>
+      </div>
+      {problem && <p className="text-xs text-amber-700">{problem}</p>}
+      {isPdf ? (
+        <div className="relative">
+          <canvas ref={canvas} className="max-w-full rounded-xl bg-white shadow-md" />
+          {marks.map((m, i) => (
+            <motion.span
+              key={i}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.15 + i * 0.03 }}
+              className="pointer-events-none absolute rounded-sm bg-yellow-300/50"
+              style={{ left: m.left, top: m.top, width: m.width, height: m.height }}
+            />
+          ))}
         </div>
-        {problem && <p className="mb-2 text-xs text-amber-700">{problem}</p>}
-        {isPdf ? (
-          <div className="relative">
-            <canvas ref={canvas} className="max-w-full rounded-xl shadow-md" />
-            {marks.map((m, i) => (
-              <span
-                key={i}
-                className="pointer-events-none absolute rounded-sm bg-yellow-300/50"
-                style={{ left: m.left, top: m.top, width: m.width, height: m.height }}
-              />
-            ))}
-          </div>
-        ) : (
-          <p className="text-xs text-slate-500">Page previews are available for PDFs; this quote was checked against the file&apos;s text.</p>
-        )}
-      </motion.div>
+      ) : (
+        <p className="text-xs text-slate-500">
+          Page previews are available for PDFs; this quote was checked against the file&apos;s text.
+        </p>
+      )}
     </motion.div>
   );
 }

@@ -40,7 +40,7 @@ export function AnswerCard({ question, answer, onOpenCitation }: Props) {
   }
 
   return (
-    <article className="glass space-y-3 rounded-3xl p-5">
+    <article className="space-y-3 rounded-3xl rounded-tl-md bg-white/75 p-4 shadow-sm ring-1 ring-white">
       {answer.status === "unverified" && (
         <p className="rounded-xl bg-amber-100/80 px-3 py-1.5 text-xs text-amber-900">
           The quotes for this answer couldn&apos;t be found word for word in your documents, so its citations were removed.

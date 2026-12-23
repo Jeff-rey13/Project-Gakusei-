@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { api, type Comparison, type FileInfo } from "@/lib/api";
-import { Disclosure } from "./Disclosure";
 
 export function ComparePanel({ files }: { files: FileInfo[] }) {
   const [a, setA] = useState("");
@@ -11,7 +10,12 @@ export function ComparePanel({ files }: { files: FileInfo[] }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  if (files.length < 2) return null;
+  if (files.length < 2)
+    return (
+      <p className="px-2 pt-6 text-center text-sm text-slate-500">
+        Add two sources to compare them. Differences are found by a real text diff; the model only explains them.
+      </p>
+    );
 
   async function run() {
     setBusy(true);
@@ -42,8 +46,8 @@ export function ComparePanel({ files }: { files: FileInfo[] }) {
   );
 
   return (
-    <Disclosure label="Compare two documents" className="glass rounded-3xl p-4">
-      <div className="mt-3 flex flex-wrap gap-2">
+    <div>
+      <div className="flex flex-wrap gap-2">
         {select(a, setA, "First document")}
         {select(b, setB, "Second document")}
         <button
@@ -71,6 +75,6 @@ export function ComparePanel({ files }: { files: FileInfo[] }) {
           )}
         </div>
       )}
-    </Disclosure>
+    </div>
   );
 }

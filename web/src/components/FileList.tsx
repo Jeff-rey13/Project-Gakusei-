@@ -1,5 +1,6 @@
 "use client";
 
+import { FileText, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import type { FileInfo } from "@/lib/api";
 
@@ -11,7 +12,7 @@ type Props = {
 };
 
 export function FileList({ files, selected, onToggle, onRemove }: Props) {
-  if (!files.length) return <p className="text-sm text-slate-500">No files yet. Upload a PDF, DOCX or TXT file.</p>;
+  if (!files.length) return <p className="px-3 text-center text-xs text-slate-500">Sources you add appear here.</p>;
   return (
     <ul className="space-y-2">
       <AnimatePresence initial={false}>
@@ -32,20 +33,24 @@ export function FileList({ files, selected, onToggle, onRemove }: Props) {
                 onChange={() => onToggle(file.id)}
                 aria-label={`Search ${file.name}`}
               />
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">{file.name}</span>
-              <span className="text-xs text-slate-500">
-                {file.pages} {file.pages === 1 ? "page" : "pages"}
+              <FileText aria-hidden className="h-4 w-4 shrink-0 text-rose-500" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium">{file.name}</span>
+                <span className="block text-[11px] text-slate-500">
+                  {file.kind.toUpperCase()} · {file.pages} {file.pages === 1 ? "page" : "pages"}
+                </span>
               </span>
               <button
                 type="button"
                 onClick={() => onRemove(file.id)}
-                className="text-xs text-slate-500 underline transition-colors hover:text-red-700"
+                aria-label={`Remove ${file.name}`}
+                className="rounded-full p-1 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-700"
               >
-                Remove
+                <X aria-hidden className="h-3.5 w-3.5" />
               </button>
             </div>
             {file.warnings.map((warning) => (
-              <p key={warning} className="mt-1 pl-7 text-xs text-amber-800">
+              <p key={warning} className="mt-1 pl-14 text-[11px] text-amber-800">
                 {warning}
               </p>
             ))}

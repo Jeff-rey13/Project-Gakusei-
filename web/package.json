@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "lucide-react": "1.96.0",
     "motion": "15.0.3",
     "next": "16.5.3",
     "pdfjs-dist": "6.5.438",
