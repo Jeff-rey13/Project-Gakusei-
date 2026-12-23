@@ -41,31 +41,34 @@ def _parallel(fn: Callable[[Any], Outcome], items: Sequence[Any]) -> list[Outcom
         return list(pool.map(fn, items))
 
 
+def _timed(query: Query, work: Callable[[], Answer]) -> Outcome:
+    start = time.perf_counter()
+    try:
+        result = work()
+    except LLMError as exc:
+        # One failed request counts as a wrong answer; it shouldn't sink the run.
+        print(f"  question {query.id}: {exc}", flush=True)
+        result = Answer("", status="error")
+    return Outcome(result, (time.perf_counter() - start) * 1000)
+
+
 def ask_all(
     llm: Generator, queries: Sequence[Query], passages: Sequence[Sequence[Doc]]
 ) -> list[Outcome]:
     def one(pair: tuple[Query, Sequence[Doc]]) -> Outcome:
-        start = time.perf_counter()
-        try:
-            result = answer(pair[0].text, pair[1], llm, PROMPT)
-        except LLMError as exc:
-            # One failed request counts as a wrong answer; it shouldn't sink the run.
-            print(f"  question {pair[0].id}: {exc}", flush=True)
-            result = Answer("", status="error")
-        return Outcome(result, (time.perf_counter() - start) * 1000)
+        query, docs = pair
+        return _timed(query, lambda: answer(query.text, docs, llm, PROMPT))
 
     return _parallel(one, list(zip(queries, passages, strict=True)))
 
 
 def closed_book(llm: Generator, queries: Sequence[Query]) -> list[Outcome]:
-    def one(query: Query) -> Outcome:
-        start = time.perf_counter()
+    def ask(query: Query) -> Answer:
         raw = llm.generate(CLOSED_BOOK.system, CLOSED_BOOK.user.format(question=query.text))
         # Reuse the reply parser for its JSON handling; there are no passages to cite.
-        parsed = parse_reply(raw.replace('"short_answer"', '"answer"', 1), [])
-        return Outcome(parsed, (time.perf_counter() - start) * 1000)
+        return parse_reply(raw.replace('"short_answer"', '"answer"', 1), [])
 
-    return _parallel(one, queries)
+    return _parallel(lambda q: _timed(q, lambda: ask(q)), queries)
 
 
 def retrieve(

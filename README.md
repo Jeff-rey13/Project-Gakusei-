@@ -6,7 +6,7 @@
 
 <p align="center">Ask your documents. Every answer cites the page and the exact quote, or says it couldn't find one.</p>
 
-<p align="center"><strong>Live demo:</strong> coming with v0.1.0 · <strong>Run it privately:</strong> <code>docker compose up</code></p>
+<p align="center"><a href="#two-ways-to-use-it"><strong>Try it online</strong></a> · <a href="#run-it-privately-on-your-own-computer"><strong>Run it privately</strong></a></p>
 
 ---
 
@@ -21,6 +21,23 @@ What makes it different from a typical "chat with your PDF" demo:
 - **Quote check.** A citation whose quote isn't on the page is dropped and the answer is flagged.
 - **Honest "not found".** A calibrated score threshold skips the model entirely when no passage is relevant.
 - **Code finds facts; the model writes words.** Counting questions, document diffs, scores and page numbers are computed in Python.
+
+## Two ways to use it
+
+| | **Try it online** | **Run it on your own computer** |
+|---|---|---|
+| Best for | A quick look with non-sensitive files | Confidential documents, offline use |
+| Answer model | `qwen/qwen3.8-27b` on [Groq](https://groq.com) | `qwen3:4b` through [Ollama](https://ollama.com), on your machine |
+| What you need | A browser | [Docker](https://docs.docker.com/get-docker/), about 6 GB of disk and 8 GB of RAM |
+| API key | None (the demo's key stays on its server) | None |
+| Where your files go | The demo server's memory, deleted after 24 hours; matching passages are sent to Groq | Nowhere: everything stays on your computer |
+| Limits | 20 questions an hour, 5 files of up to 10&nbsp;MB | Your hardware's |
+
+**Online:** the live demo arrives with v0.1.0. Don't upload confidential or personal data there.
+
+**On your computer:** see [Run it privately on your own computer](#run-it-privately-on-your-own-computer). It's one command, and if you'd rather use a faster hosted model you can plug in your own free Groq key.
+
+The answer scores in [Results](#results) were measured with the local `qwen3:4b`, so they describe the self-hosted setup. The online demo uses a larger model that hasn't been benchmarked yet. The retrieval scores and the "not found" gate are identical in both, because they don't depend on the answer model.
 
 ## Results
 
@@ -132,6 +149,24 @@ git clone <this repo> gakusei && cd gakusei
 docker compose up        # first run downloads the 2.5 GB answer model
 # open http://localhost:3000
 ```
+
+No account or API key is needed. Expect a few seconds per answer on a laptop CPU;
+an NVIDIA GPU makes it much faster.
+
+**Optional: use Groq instead of the local model.** Answers come back faster, but the
+passages that match your question are sent to Groq, so don't do this with confidential
+files. Create a free key at [console.groq.com](https://console.groq.com) (no card needed),
+then:
+
+```sh
+cp .env.example .env
+# in .env set:
+#   LLM_PROVIDER=groq
+#   GROQ_API_KEY=your-own-key
+docker compose up
+```
+
+Your key stays in your `.env`, which git ignores. Never commit it.
 
 ## Develop
 
