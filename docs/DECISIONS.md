@@ -89,3 +89,7 @@ Chosen: every upload is parsed in a fresh `spawn` process with a 20-second timeo
 ## 22. Embeddings computed once per file; indexes built per question
 
 Chosen: vectors are computed at upload and stored with the file; each question builds BM25 and stacks the stored vectors for just the selected files. Alternative: one index per session updated in place. Rebuilding BM25 over at most 300 pages takes milliseconds, and building per question makes the file checkboxes exact without any index bookkeeping.
+
+## 23. Plain React state, no UI or data-fetching libraries
+
+Chosen: a handful of client components with `useState`, a 60-line typed `fetch` wrapper, and Tailwind. Alternative: React Query, a component library (shadcn/ui, MUI) or a global store. The page has one list of files and a list of answers; libraries would add more code to explain than they remove. React escapes every string it renders, so as long as nothing uses `dangerouslySetInnerHTML`, document text can't become markup; a test checks that a `<script>` in an answer stays text.

@@ -1,0 +1,80 @@
+// Mirrors the FastAPI response models. Requests go to /api on this origin and the
+// Next server proxies them, so the session cookie stays first-party.
+
+export type FileInfo = {
+  id: string;
+  name: string;
+  kind: "pdf" | "docx" | "txt";
+  pages: number;
+  warnings: string[];
+};
+
+export type Citation = {
+  number: number;
+  file_id: string;
+  file_name: string;
+  page: number;
+  quote: string;
+};
+
+export type Passage = {
+  chunk_id: string;
+  file_name: string;
+  page: number;
+  text: string;
+  score: number;
+};
+
+export type AnswerStatus =
+  | "answered"
+  | "unverified"
+  | "not_found"
+  | "error"
+  | "counted"
+  | "needs_whole_document";
+
+export type Answer = {
+  status: AnswerStatus;
+  text: string;
+  citations: Citation[];
+  working: Record<string, Passage[]>;
+  used_method: string | null;
+  cached: boolean;
+};
+
+export type Comparison = {
+  identical: boolean;
+  changes: { kind: "changed" | "removed" | "added"; before: string; after: string }[];
+  explanation: string | null;
+};
+
+export class ApiError extends Error {}
+
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`/api${path}`, { credentials: "same-origin", ...init });
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new ApiError(body?.detail ?? `Request failed (${response.status}).`);
+  }
+  return (response.status === 204 ? undefined : await response.json()) as T;
+}
+
+const json = (body: unknown): RequestInit => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+export const api = {
+  files: () => call<FileInfo[]>("/files"),
+  upload: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return call<FileInfo>("/files", { method: "POST", body: form });
+  },
+  remove: (id: string) => call<void>(`/files/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  removeAll: () => call<void>("/files", { method: "DELETE" }),
+  ask: (question: string, fileIds: string[]) => call<Answer>("/ask", json({ question, file_ids: fileIds })),
+  compare: (fileA: string, fileB: string) => call<Comparison>("/compare", json({ file_a: fileA, file_b: fileB })),
+  contentUrl: (id: string) => `/api/files/${encodeURIComponent(id)}/content`,
+};
