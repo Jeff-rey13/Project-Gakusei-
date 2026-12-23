@@ -1,0 +1,10 @@
+threshold,chosen,answerable_kept,unanswerable_refused,balanced_accuracy
+-6.0,False,0.99,0.025,0.5075
+-4.0,False,0.97,0.07,0.52
+-2.0,False,0.94,0.1,0.52
+-1.0,False,0.93,0.13,0.53
+0.0,False,0.9,0.18,0.54
+1.0,False,0.855,0.27,0.5625
+2.0,False,0.82,0.35,0.585
+3.494,True,0.735,0.495,0.615
+4.0,False,0.655,0.545,0.6
