@@ -57,3 +57,7 @@ Chosen: `bge-small-en-v1.5` with normalised vectors, brute-force matrix multiply
 ## 14. Retrievers take an injectable encoder
 
 Chosen: `DenseIndex` accepts any object with `encode(texts, is_query)`; the real BGE model loads lazily once per process. Alternative: load the model inside the index. Injection lets unit tests run in milliseconds with a toy encoder and no 130 MB download, while the API and benchmark share one loaded model.
+
+## 15. Reciprocal rank fusion with k = 60, 50 candidates per method
+
+Chosen: RRF over the top 50 of BM25 and of embeddings. Alternative: a weighted sum of normalised scores (for example 0.5 × BM25 + 0.5 × cosine). Score normalisation depends on the query (min-max over one result list) and needs a tuned weight that would overfit the benchmark; RRF has one constant, taken from the paper rather than tuned on our data, and only needs ranks. Searching 50 deep lets a passage that one method ranks low still surface when the other method ranks it high.

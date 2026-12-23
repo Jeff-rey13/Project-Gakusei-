@@ -18,6 +18,7 @@ class Retriever(Protocol):
 class Index(Protocol):
     """A retriever built over a fixed list of (id, text) documents."""
 
-    ids: Sequence[str]
+    @property
+    def ids(self) -> Sequence[str]: ...
 
     def search(self, query: str, k: int) -> list[Hit]: ...
