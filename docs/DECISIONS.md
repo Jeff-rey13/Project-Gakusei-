@@ -37,3 +37,7 @@ Chosen: walk the DOCX XML in reading order and start a new page at explicit page
 ## 9. Tables become their own Markdown chunks; their text leaves the page text
 
 Chosen: pdfplumber's line-based table finder, each table rendered as Markdown, and the page text re-extracted from outside the table boxes. Alternative: keep pypdf's flat text, which already contains the table words. Flat text loses which number belongs to which column, so "what was South's revenue?" retrieves a jumble; keeping both copies would make every table match twice and crowd out other passages. Boxes with one row or one column are dropped because they're usually borders around prose.
+
+## 10. Chunks never cross pages and are sliced from the original text
+
+Chosen: 200-word windows with 40 words of overlap, restarted on every page, cut out of the page string by character offsets. Alternative: one continuous stream across pages, or re-joining split words with single spaces. A chunk spanning two pages can't be cited to one page, and re-joined text differs from the source in whitespace, which would make the word-for-word quote check fail for reasons that have nothing to do with the model. The cost is a few short chunks at page ends, which retrieval handles fine.
