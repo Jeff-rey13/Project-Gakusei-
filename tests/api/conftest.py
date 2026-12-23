@@ -9,18 +9,19 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api.main import Services, create_app
+from engine.answer import NOT_FOUND_SCORE
 from engine.llm import LLM
 from engine.loaders import load
 from tests.engine.fakes import BagOfWords
 
 
 class KeywordScorer:
-    """Scores a passage by how many query words it contains, minus a half, so a passage
-    sharing no words with the question falls under the not-found threshold."""
+    """Scores a passage by how many query words it contains, offset so a passage sharing
+    no words with the question falls just under the not-found threshold."""
 
     def score(self, query: str, passages: list[str]) -> list[float]:
         words = set(query.lower().split())
-        return [len(words & set(p.lower().split())) - 0.5 for p in passages]
+        return [len(words & set(p.lower().split())) + NOT_FOUND_SCORE - 0.5 for p in passages]
 
 
 @dataclass

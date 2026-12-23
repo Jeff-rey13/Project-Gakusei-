@@ -18,7 +18,7 @@ from engine.prompts import Prompt, load_prompt
 NOT_FOUND = "I couldn't find this in your documents."
 # Cross-encoder logit below which the best passage is judged irrelevant.
 # Calibrated on held-out SQuAD questions by `bench/threshold.py`; see results/threshold.csv.
-NOT_FOUND_SCORE = 0.05
+NOT_FOUND_SCORE = -7.7
 MIN_QUOTE_WORDS = 3
 
 Status = Literal["answered", "unverified", "not_found", "error"]

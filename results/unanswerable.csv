@@ -1,0 +1,3 @@
+setting,questions,wrongly_answered,threshold
+model only,200,0.995,
+threshold gate + model,200,0.99,-7.717
