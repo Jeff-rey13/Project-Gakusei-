@@ -1,0 +1,7 @@
+setting,method,chunking,k,questions,exact_match,f1,answered,quotes_verified,median_generation_ms
+method,bm25,200w,5,500,0.336,0.5627,0.994,0.9457,0.1
+method,embeddings,200w,5,500,0.344,0.5736,0.998,0.9359,0.1
+method,hybrid,200w,5,500,0.356,0.5876,1.0,0.944,0.1
+method,rerank,200w,5,500,0.384,0.6176,0.998,0.9639,0.1
+ceiling (gold paragraph),gold,paragraph,1,500,0.434,0.6695,0.994,0.9598,0.0
+floor (no retrieval),none,none,0,500,0.054,0.1281,0.792,0.0,0.0

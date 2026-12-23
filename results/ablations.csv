@@ -1,0 +1,6 @@
+setting,method,chunking,k,questions,exact_match,f1,answered,quotes_verified,median_generation_ms
+ablation: baseline,rerank,200w,5,50,0.48,0.6684,1.0,0.96,0.1
+ablation: chunk size,rerank,paragraph,5,50,0.46,0.6575,1.0,0.96,0.1
+ablation: chunk size,rerank,100w,5,50,0.38,0.615,1.0,0.94,6615.4
+ablation: k,rerank,200w,1,50,0.36,0.5949,1.0,0.96,0.1
+ablation: k,rerank,200w,3,50,0.38,0.5917,1.0,0.96,6164.8
