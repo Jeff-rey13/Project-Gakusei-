@@ -17,7 +17,7 @@ OPENING_PASSAGES = 5
 
 _DOC = r"(?:document|doc|file|pdf|source|paper|text|report)s?"
 _INVENTORY = re.compile(
-    rf"\bhow\s+many\s+{_DOC}\b|\b(?:which|what)\s+{_DOC}\s+(?:have|did|do|are)\b"
+    rf"\bhow\s+many\s+(?:{_DOC}|pages)\b|\b(?:which|what)\s+{_DOC}\s+(?:have|did|do|are)\b"
     rf"|\b{_DOC}\s+(?:are\s+|were\s+)?uploaded\b|\buploaded\s+(?:right|correctly)\b",
     re.IGNORECASE,
 )

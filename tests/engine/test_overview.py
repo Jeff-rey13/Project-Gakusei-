@@ -6,7 +6,12 @@ from engine.overview import inventory, is_inventory, is_overview, opening_chunks
 
 @pytest.mark.parametrize(
     "question",
-    ["2 source uploaded right?", "How many files do I have?", "Which documents did I add?"],
+    [
+        "2 source uploaded right?",
+        "How many files do I have?",
+        "Which documents did I add?",
+        "how many pages is it?",
+    ],
 )
 def test_inventory_questions(question: str) -> None:
     assert is_inventory(question)
