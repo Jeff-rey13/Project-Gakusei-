@@ -5,6 +5,7 @@ output and the reply can be parsed without guesswork.
 """
 
 import os
+import time
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -16,6 +17,9 @@ DEFAULTS: dict[Provider, tuple[str, str]] = {
     "groq": ("https://api.groq.com/openai/v1", "llama-3.1-8b-instant"),
     "ollama": ("http://localhost:11434", "qwen3:4b"),
 }
+# Rate limits and brief overloads are worth waiting out; other errors aren't.
+RETRY_STATUSES = {429, 500, 502, 503, 504}
+RETRIES = 3
 
 
 class LLMError(RuntimeError):
@@ -30,6 +34,7 @@ class LLM:
     api_key: str | None = field(default=None, repr=False)
     timeout: float = 120.0
     transport: httpx2.BaseTransport | None = field(default=None, repr=False, compare=False)
+    backoff: float = 2.0
 
     @property
     def name(self) -> str:
@@ -73,7 +78,8 @@ class LLM:
                     "format": "json",
                     # qwen3 "thinks" out loud by default; that's slow and breaks JSON mode.
                     "think": False,
-                    "options": {"temperature": 0, "seed": 42},
+                    # A cap stops the rare runaway reply that fills the context and errors.
+                "options": {"temperature": 0, "seed": 42, "num_predict": 512},
                 },
             )
         data = self._post(path, body)
@@ -86,11 +92,25 @@ class LLM:
 
     def _post(self, path: str, body: dict[str, Any]) -> Any:
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
-        try:
-            with httpx2.Client(timeout=self.timeout, transport=self.transport) as client:
-                response = client.post(self.base_url.rstrip("/") + path, json=body, headers=headers)
-                response.raise_for_status()
-                return response.json()
-        except (httpx2.HTTPError, ValueError) as exc:
-            # Never echo the response body: it can contain the prompt, i.e. user text.
-            raise LLMError(f"{self.name} request failed: {type(exc).__name__}") from exc
+        url = self.base_url.rstrip("/") + path
+        with httpx2.Client(timeout=self.timeout, transport=self.transport) as client:
+            for attempt in range(RETRIES + 1):
+                try:
+                    response = client.post(url, json=body, headers=headers)
+                    if response.status_code in RETRY_STATUSES and attempt < RETRIES:
+                        time.sleep(self.backoff * 2**attempt)
+                        continue
+                    response.raise_for_status()
+                    return response.json()
+                except httpx2.TransportError as exc:
+                    if attempt < RETRIES:
+                        time.sleep(self.backoff * 2**attempt)
+                        continue
+                    raise LLMError(f"{self.name} unreachable: {type(exc).__name__}") from exc
+                except httpx2.HTTPStatusError as exc:
+                    # The status code is safe to report; the body can echo the prompt.
+                    status = exc.response.status_code
+                    raise LLMError(f"{self.name} returned HTTP {status}") from exc
+                except (httpx2.HTTPError, ValueError) as exc:
+                    raise LLMError(f"{self.name} request failed: {type(exc).__name__}") from exc
+        raise LLMError(f"{self.name} request failed")  # unreachable; keeps mypy happy

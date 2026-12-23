@@ -12,6 +12,7 @@ from bench.corpus import ChunkedCorpus
 from bench.datasets import Dataset, Query
 from bench.results import Row
 from engine.answer import Answer, Generator, answer, is_answerable, parse_reply
+from engine.llm import LLMError
 from engine.prompts import load_prompt
 from engine.retrieval import Index
 from engine.retrieval.methods import METHODS, RetrievalMethods
@@ -45,7 +46,12 @@ def ask_all(
 ) -> list[Outcome]:
     def one(pair: tuple[Query, Sequence[Doc]]) -> Outcome:
         start = time.perf_counter()
-        result = answer(pair[0].text, pair[1], llm, PROMPT)
+        try:
+            result = answer(pair[0].text, pair[1], llm, PROMPT)
+        except LLMError as exc:
+            # One failed request counts as a wrong answer; it shouldn't sink the run.
+            print(f"  question {pair[0].id}: {exc}", flush=True)
+            result = Answer("", status="error")
         return Outcome(result, (time.perf_counter() - start) * 1000)
 
     return _parallel(one, list(zip(queries, passages, strict=True)))
