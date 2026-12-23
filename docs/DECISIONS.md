@@ -49,3 +49,11 @@ Chosen: `make data` downloads from the original URLs and refuses any file whose 
 ## 12. BM25 with bm25s, English stopwords and Snowball stemming
 
 Chosen: `bm25s` with stemming, dropping zero-score documents from results. Alternative: `rank_bm25`, or Elasticsearch/OpenSearch. `rank_bm25` scores every document in pure Python per query, which is slow on 5,000 abstracts; a search server is a whole extra service for a demo. `bm25s` precomputes scores into a sparse matrix and queries in well under a millisecond. Zero-score documents share no words with the query, so returning them would only feed noise into rank fusion.
+
+## 13. Exact dot-product search over normalised BGE vectors, CPU-only torch
+
+Chosen: `bge-small-en-v1.5` with normalised vectors, brute-force matrix multiply plus `argpartition`, and the CPU build of PyTorch. Alternative: a vector database (FAISS, Chroma, pgvector) and GPU torch. A session holds at most 300 pages (a few thousand chunks), and even SciFact is 5,000 vectors of 384 numbers: an exact search is a few milliseconds and has no approximation error to explain away in the benchmark. CPU wheels keep the Docker image and free hosts viable; GPU would only speed up indexing.
+
+## 14. Retrievers take an injectable encoder
+
+Chosen: `DenseIndex` accepts any object with `encode(texts, is_query)`; the real BGE model loads lazily once per process. Alternative: load the model inside the index. Injection lets unit tests run in milliseconds with a toy encoder and no 130 MB download, while the API and benchmark share one loaded model.
