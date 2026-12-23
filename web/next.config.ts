@@ -19,6 +19,8 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // A self-contained server for the Docker image; Vercel ignores it.
+  output: "standalone",
   // The browser only ever talks to this origin; /api is forwarded to the backend,
   // which keeps the SameSite=Strict session cookie first-party.
   async rewrites() {

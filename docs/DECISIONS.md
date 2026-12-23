@@ -97,3 +97,7 @@ Chosen: a handful of client components with `useState`, a 60-line typed `fetch` 
 ## 24. Highlight by matching pdf.js text fragments, drawn over a canvas
 
 Chosen: render the cited page to a canvas with pdf.js, glue the page's text fragments into one whitespace-free string, find the quote in it, and draw boxes over the fragments it spans. Alternative: pdf.js's full text layer with the browser's find, or a PDF viewer component. pdf.js splits text at arbitrary points (mid-word, mid-line), so searching fragment by fragment misses most quotes; a viewer component brings toolbars and its own CSP needs. The matching is a 20-line pure function with unit tests, and the PDF is fetched from the session's own endpoint, so it never leaves the visitor's session.
+
+## 25. Self-hosting is one `docker compose up` with Ollama, models baked into the image
+
+Chosen: a Compose file with four services (Ollama, a one-off model pull, the API, the web app), the API image carrying both small retrieval models, and the web port bound to 127.0.0.1 only. Alternative: ask self-hosters to install Python, Node and Ollama themselves. People who need privacy are often not developers; one command that keeps everything on the machine is the feature. Baking the models in makes the image bigger (about 1.5 GB) but means the app works offline after the first pull, and binding to localhost stops it being exposed on a shared network by accident.

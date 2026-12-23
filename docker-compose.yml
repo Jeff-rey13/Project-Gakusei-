@@ -1,0 +1,44 @@
+# Run Gakusei entirely on your own computer: `docker compose up`, then open http://localhost:3000.
+# Documents and questions never leave the machine; answers come from a local model via Ollama.
+services:
+  ollama:
+    image: ollama/ollama:0.40.25
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      retries: 30
+
+  # One-off job: download the answer model (about 2.5 GB) the first time.
+  ollama-pull:
+    image: ollama/ollama:0.40.25
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "qwen3:4b"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  api:
+    build: .
+    environment:
+      LLM_PROVIDER: ollama
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: qwen3:4b
+    depends_on:
+      ollama-pull:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: ./web
+      args:
+        API_URL: http://api:7860
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  ollama:
