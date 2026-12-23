@@ -9,11 +9,14 @@ import zipfile
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Any
 
 import docx
 from docx.oxml.ns import qn
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
+
+from engine.tables import pdf_tables, to_markdown
 
 # A page with less real text than this is treated as having no text layer.
 MIN_TEXT_CHARS = 10
@@ -34,10 +37,11 @@ class Page:
     number: int
     text: str
     image_count: int = 0
+    tables: tuple[str, ...] = ()
 
     @property
     def has_text_layer(self) -> bool:
-        return len("".join(self.text.split())) >= MIN_TEXT_CHARS
+        return bool(self.tables) or len("".join(self.text.split())) >= MIN_TEXT_CHARS
 
 
 def sniff(data: bytes) -> FileKind:
@@ -87,16 +91,21 @@ def _load_pdf(data: bytes) -> list[Page]:
         raise UnsupportedFileError("The PDF looks damaged.") from exc
     if reader.is_encrypted:
         raise UnsupportedFileError("Password-protected PDFs aren't supported.")
-    return [
-        Page(number=i, text=page.extract_text() or "", image_count=_count_pdf_images(page))
-        for i, page in enumerate(reader.pages, start=1)
-    ]
+    tables = pdf_tables(data)
+    pages = []
+    for number, page in enumerate(reader.pages, start=1):
+        found = tables.get(number)
+        # On pages with tables, keep only the text outside them so table
+        # contents aren't indexed twice.
+        text = found.text_outside if found else page.extract_text() or ""
+        pages.append(Page(number, text, _count_pdf_images(page), found.tables if found else ()))
+    return pages
 
 
-def _count_pdf_images(page: object) -> int:
+def _count_pdf_images(page: Any) -> int:
     # pypdf decodes every image to list them; a broken image shouldn't sink the page.
     try:
-        return len(page.images)  # type: ignore[attr-defined]
+        return len(page.images)
     except Exception:
         return 0
 
@@ -107,52 +116,74 @@ def _load_txt(data: bytes) -> list[Page]:
     return [Page(number=i, text=part) for i, part in enumerate(text.split("\f"), start=1)]
 
 
+class _Break:
+    pass
+
+
+class _Image:
+    pass
+
+
+_BREAK, _IMAGE = _Break(), _Image()
+_W = {name: qn(f"w:{name}") for name in ("t", "tab", "br", "p", "tbl", "tr", "tc", "type")}
+_RENDERED_BREAK = qn("w:lastRenderedPageBreak")
+_DRAWINGS = {qn("w:drawing"), qn("w:pict")}
+
+
 def _load_docx(data: bytes) -> list[Page]:
-    body = docx.Document(io.BytesIO(data)).element.body
     pages: list[Page] = []
     text: list[str] = []
+    tables: list[str] = []
     images = 0
 
     def flush() -> None:
-        nonlocal text, images
-        pages.append(Page(number=len(pages) + 1, text="".join(text).strip(), image_count=images))
-        text, images = [], 0
+        nonlocal images
+        pages.append(Page(len(pages) + 1, "".join(text).strip(), images, tuple(tables)))
+        text.clear()
+        tables.clear()
+        images = 0
 
-    for event in _docx_events(body):
-        if event == "break":
-            # Word often writes both an explicit break and a rendered one at the
-            # same spot; skipping breaks on an empty page avoids counting it twice.
-            if "".join(text).strip() or images:
-                flush()
-        elif event == "image":
-            images += 1
-        else:
+    for event in _walk(docx.Document(io.BytesIO(data)).element.body):
+        if isinstance(event, str):
             text.append(event)
+        elif isinstance(event, tuple):
+            if md := to_markdown(event):
+                tables.append(md)
+        elif event is _IMAGE:
+            images += 1
+        # Word often writes an explicit break and a rendered one at the same
+        # spot; ignoring breaks on an empty page avoids counting it twice.
+        elif "".join(text).strip() or tables or images:
+            flush()
     flush()
     return pages
 
 
-_PAGE_BREAKS = {qn("w:lastRenderedPageBreak")}
-_BR, _TEXT, _TAB, _PARA, _CELL = qn("w:br"), qn("w:t"), qn("w:tab"), qn("w:p"), qn("w:tc")
-_DRAWINGS = {qn("w:drawing"), qn("w:pict")}
-
-
-def _docx_events(body: object) -> Iterator[str]:
-    """Walk the document in reading order, yielding text, "break" and "image"."""
-    for el in body.iter():  # type: ignore[attr-defined]
-        tag = el.tag
-        if tag == _TEXT:
-            yield el.text or ""
-        elif tag == _TAB:
+def _walk(el: Any) -> Iterator[str | _Break | _Image | tuple[tuple[str, ...], ...]]:
+    """Yield text, breaks, images and table rows in reading order."""
+    for child in el:
+        tag = child.tag
+        if tag == _W["t"]:
+            yield child.text or ""
+        elif tag == _W["tab"]:
             yield "\t"
-        elif tag in _PAGE_BREAKS or (tag == _BR and el.get(qn("w:type")) == "page"):
-            yield "break"
+        elif tag == _RENDERED_BREAK or (tag == _W["br"] and child.get(_W["type"]) == "page"):
+            yield _BREAK
         elif tag in _DRAWINGS:
-            yield "image"
-        elif tag == _PARA:
-            yield "\n"
-        elif tag == _CELL:
-            yield " | "
+            yield _IMAGE
+        elif tag == _W["tbl"]:
+            yield _table_rows(child)
+        else:
+            if tag == _W["p"]:
+                yield "\n"
+            yield from _walk(child)
+
+
+def _table_rows(tbl: Any) -> tuple[tuple[str, ...], ...]:
+    return tuple(
+        tuple("".join(t.text or "" for t in tc.iter(_W["t"])) for tc in tr.iter(_W["tc"]))
+        for tr in tbl.iter(_W["tr"])
+    )
 
 
 def page_warnings(pages: list[Page]) -> list[str]:

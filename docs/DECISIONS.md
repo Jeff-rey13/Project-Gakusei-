@@ -33,3 +33,7 @@ Chosen: `sniff()` reads the first bytes (`%PDF-`, a ZIP with `word/document.xml`
 ## 8. DOCX page numbers from stored page breaks
 
 Chosen: walk the DOCX XML in reading order and start a new page at explicit page breaks and Word's `lastRenderedPageBreak` markers. Alternative: convert to PDF with LibreOffice to get exact pages, or report everything as page 1. Conversion adds a 500 MB dependency and a slow subprocess; page 1 for everything makes citations useless. The stored markers match what the author last saw in Word, and when a file has none we honestly fall back to one page.
+
+## 9. Tables become their own Markdown chunks; their text leaves the page text
+
+Chosen: pdfplumber's line-based table finder, each table rendered as Markdown, and the page text re-extracted from outside the table boxes. Alternative: keep pypdf's flat text, which already contains the table words. Flat text loses which number belongs to which column, so "what was South's revenue?" retrieves a jumble; keeping both copies would make every table match twice and crowd out other passages. Boxes with one row or one column are dropped because they're usually borders around prose.
