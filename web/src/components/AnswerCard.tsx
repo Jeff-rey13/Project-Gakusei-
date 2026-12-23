@@ -13,7 +13,7 @@ const METHOD_LABELS: Record<string, string> = {
 };
 
 const ACTION =
-  "border border-line bg-sunken rounded-full px-3 py-1 text-xs transition-colors hover:bg-surface";
+  "lift border border-line bg-sunken rounded-full px-3 py-1 text-xs hover:bg-surface";
 
 type Props = {
   question: string;

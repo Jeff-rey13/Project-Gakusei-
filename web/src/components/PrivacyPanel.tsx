@@ -25,7 +25,7 @@ export function PrivacyPanel() {
             initial={{ opacity: 0, y: -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            className="panel absolute right-0 z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl p-4 text-sm text-ink"
+            className="panel-raised absolute right-0 z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl p-4 text-sm text-ink"
           >
             <ul className="list-disc space-y-1.5 pl-4">
               <li>Files are held in the server&apos;s memory, tied to a random session cookie only your browser has.</li>

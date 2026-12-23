@@ -23,7 +23,8 @@ export function FileList({ files, selected, onToggle, onRemove }: Props) {
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, x: 24 }}
-            className="border border-line bg-sunken rounded-2xl px-3 py-2.5"
+            whileHover={{ y: -2 }}
+            className="rounded-2xl border border-line bg-sunken px-3 py-2.5"
           >
             <div className="flex items-center gap-3">
               <input

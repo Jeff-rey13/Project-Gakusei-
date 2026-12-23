@@ -80,7 +80,7 @@ export function ChatPanel({ notebook, onOpenCitation, className }: Props) {
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => send(s)}
-                    className="border border-line bg-sunken rounded-full px-3 py-1.5 text-xs text-ink hover:bg-surface"
+                    className="lift rounded-full border border-line bg-sunken px-3 py-1.5 text-xs text-ink hover:bg-surface"
                   >
                     {s}
                   </motion.button>

@@ -5,27 +5,34 @@
    and the highlighted quote on the page share it. */
 :root {
   --canvas: #f3f4f7;
-  --surface: #fcfcfd;
-  --sunken: #eff1f5;
+  --surface: rgb(255 255 255 / 0.72);
+  --sunken: rgb(255 255 255 / 0.45);
   --line: #e1e5ec;
   --ink: #172033;
-  --muted: #576072;
-  --faint: #6b7385;
+  --muted: #525b6d;
+  --faint: #596173;
   --brand: #1d2b4f;
   --brand-ink: #f6f7fa;
   --mark: #f2b632;
   --mark-soft: #fbeecb;
   --mark-ink: #6a4900;
   --danger: #b42318;
-  --shadow: 0 1px 2px rgb(23 32 51 / 0.04), 0 12px 32px -16px rgb(23 32 51 / 0.14);
+  --shadow: 0 1px 2px rgb(23 32 51 / 0.04), 0 18px 40px -20px rgb(23 32 51 / 0.22);
+  --glass-tint: rgb(255 255 255 / 0.3);
+  --glass-rim: rgb(255 255 255 / 0.6);
+  --glass-highlight: rgb(255 255 255 / 0.75);
+  --glass-solid: #fbfbfd;
+  --blob-navy: rgb(29 43 79 / 0.12);
+  --blob-amber: rgb(242 182 50 / 0.5);
+  --blob-teal: rgb(91 143 168 / 0.28);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --canvas: #0d121b;
-    --surface: #141a25;
-    --sunken: #1a212e;
+    --surface: rgb(22 29 44 / 0.72);
+    --sunken: rgb(255 255 255 / 0.04);
     --line: #273044;
     --ink: #e7eaf0;
     --muted: #a3abbb;
@@ -36,7 +43,14 @@
     --mark-soft: #3a2d10;
     --mark-ink: #f6d27c;
     --danger: #f97066;
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 18px 40px -20px rgb(0 0 0 / 0.7);
+    --glass-tint: rgb(16 22 36 / 0.3);
+    --glass-rim: rgb(148 163 209 / 0.2);
+    --glass-highlight: rgb(148 163 209 / 0.16);
+    --glass-solid: #141a25;
+    --blob-navy: rgb(59 74 138 / 0.45);
+    --blob-amber: rgb(242 182 50 / 0.14);
+    --blob-teal: rgb(45 106 122 / 0.35);
     color-scheme: dark;
   }
 }
@@ -68,12 +82,64 @@ body {
   color: var(--ink);
 }
 
-/* Radius rule: panels 16px, inner surfaces 12px, anything you press is a pill. */
+/* Layers, bottom to top: backdrop shapes (z-0), panels (z-10), popovers (z-30).
+   Radius rule: panels 16px, inner surfaces 12px, anything you press is a pill. */
 @utility panel {
-  background-color: var(--surface);
-  border: 1px solid var(--line);
+  background-color: var(--glass-tint);
+  border: 1px solid var(--glass-rim);
   border-radius: 1rem;
-  box-shadow: var(--shadow);
+  /* Light comes from above: a rim highlight on the top edge, shadow falling below. */
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+}
+
+/* Popovers sit over text, so they keep the blur but use the more opaque surface. */
+@utility panel-raised {
+  background-color: var(--surface);
+  border: 1px solid var(--glass-rim);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+}
+
+/* Hover lift for things you can press or pick. Transform only, so it stays cheap. */
+@utility lift {
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.2s;
+  &:hover {
+    transform: translateY(-2px);
+  }
+  &:active {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+/* Without backdrop-filter, or when the OS asks for less transparency, glass turns solid. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .panel {
+    background-color: var(--glass-solid);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-tint: var(--glass-solid);
+    --surface: var(--glass-solid);
+  }
+  .backdrop {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .lift:hover,
+  .lift:active {
+    transform: none;
+  }
 }
 
 ::selection {

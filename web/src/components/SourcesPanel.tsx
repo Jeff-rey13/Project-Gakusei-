@@ -49,7 +49,7 @@ export function SourcesPanel({ notebook, className }: { notebook: Notebook; clas
             take(e.dataTransfer.files);
           }}
           className={`flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-dashed px-4 py-5 text-center transition-colors ${
-            dragging ? "border-brand bg-sunken" : "border-line hover:border-brand/40 hover:bg-sunken"
+            dragging ? "border-brand bg-sunken" : "border-muted/35 hover:border-brand/50 hover:bg-sunken"
           }`}
         >
           {uploading ? (

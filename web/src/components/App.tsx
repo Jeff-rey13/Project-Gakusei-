@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useState } from "react";
 import type { Citation } from "@/lib/api";
 import { useNotebook } from "@/lib/useNotebook";
+import { Backdrop } from "./Backdrop";
 import { ChatPanel } from "./ChatPanel";
 import { PrivacyPanel } from "./PrivacyPanel";
 import { SourcesPanel } from "./SourcesPanel";
@@ -36,7 +37,8 @@ export function App() {
   return (
     // "user" turns movement off for anyone who asked their OS to reduce motion.
     <MotionConfig reducedMotion="user" transition={{ type: "spring", stiffness: 380, damping: 32 }}>
-      <div className="flex h-dvh flex-col">
+      <Backdrop />
+      <div className="relative z-10 flex h-dvh flex-col">
         <header className="flex items-center gap-3 px-4 py-3">
           <Image src="/gakusei-owl.svg" alt="Gakusei owl mascot" width={40} height={40} priority className="rounded-xl" />
           <div className="min-w-0">
