@@ -2,7 +2,7 @@
 
 from fastapi import FastAPI
 
-app = FastAPI(title="Ask your documents", version="0.1.0")
+app = FastAPI(title="Gakusei", version="0.1.0")
 
 
 @app.get("/health")

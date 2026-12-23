@@ -24,4 +24,4 @@ Chosen: MIT. Alternative: Apache-2.0 or GPL. MIT is the shortest permissive lice
 
 ## 6. pip-audit skips the project itself
 
-Chosen: `pip-audit --skip-editable`. Alternative: auditing an exported requirements file. uv installs this project in editable mode, and pip-audit fails when it can't find `ask-your-documents` on PyPI; skipping only editable installs keeps every real dependency audited with one short command.
+Chosen: `pip-audit --skip-editable`. Alternative: auditing an exported requirements file. uv installs this project in editable mode, and pip-audit fails when it can't find `gakusei` on PyPI; skipping only editable installs keeps every real dependency audited with one short command.

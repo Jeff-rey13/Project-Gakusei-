@@ -1,5 +1,5 @@
 [project]
-name = "ask-your-documents"
+name = "gakusei"
 version = "0.1.0"
 description = "Ask questions about your PDF, DOCX and TXT files and get answers that cite the exact page and quote."
 license = "MIT"
