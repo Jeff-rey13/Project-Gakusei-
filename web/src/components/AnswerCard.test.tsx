@@ -26,4 +26,13 @@ describe("AnswerCard", () => {
     fireEvent.click(screen.getByRole("button", { name: "[2]" }));
     expect(open).toHaveBeenCalledWith(answer.citations[0]);
   });
+
+  it("shows retrieved passages as text when working is expanded", () => {
+    const { container } = render(<AnswerCard question="q" answer={answer} onOpenCitation={() => {}} />);
+    const toggle = screen.getByRole("button", { name: /Show working/ });
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText("<b>bold?</b>")).toBeDefined();
+    expect(container.querySelector("b")).toBeNull();
+  });
 });

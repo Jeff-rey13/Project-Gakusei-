@@ -1,1 +1,53 @@
 @import "tailwindcss";
+
+/* Colour behind the glass: soft blobs in the owl's amber plus an indigo accent.
+   Fixed and painted once, so scrolling doesn't re-blur a moving background. */
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(40rem 30rem at 10% -5%, rgb(245 166 35 / 0.35), transparent 70%),
+    radial-gradient(35rem 30rem at 95% 15%, rgb(99 102 241 / 0.3), transparent 70%),
+    radial-gradient(40rem 35rem at 50% 110%, rgb(244 163 160 / 0.3), transparent 70%),
+    #f8f7fb;
+  background-attachment: fixed;
+  color: var(--color-slate-900);
+}
+
+@utility glass {
+  background-color: rgb(255 255 255 / 0.55);
+  border: 1px solid rgb(255 255 255 / 0.6);
+  box-shadow:
+    0 8px 32px rgb(31 38 135 / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.7);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+
+/* For overlays: more opaque so page text underneath can't bleed through. */
+@utility glass-strong {
+  background-color: rgb(255 255 255 / 0.8);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow: 0 24px 64px rgb(31 38 135 / 0.18);
+  backdrop-filter: blur(24px) saturate(160%);
+}
+
+/* Small inner surfaces sit on glass already, so they get tint without another blur. */
+@utility glass-inset {
+  background-color: rgb(255 255 255 / 0.5);
+  border: 1px solid rgb(255 255 255 / 0.5);
+}
+
+/* Phones pay heavily for big blur radii; a lighter blur looks nearly the same. */
+@media (max-width: 640px) {
+  .glass {
+    backdrop-filter: blur(10px) saturate(150%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong,
+  .glass-inset {
+    background-color: white;
+    backdrop-filter: none;
+  }
+}

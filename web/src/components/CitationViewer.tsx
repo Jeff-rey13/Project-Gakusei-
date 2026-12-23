@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { api, type Citation, type FileInfo } from "@/lib/api";
 import { quoteFragments } from "@/lib/highlight";
@@ -55,9 +56,28 @@ export function CitationViewer({ citation, file, onClose }: Props) {
     };
   }, [citation, isPdf]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
-    <div role="dialog" aria-label="Citation" className="fixed inset-0 z-10 flex items-end bg-black/30 sm:items-center">
-      <div className="mx-auto max-h-[90vh] w-full max-w-3xl overflow-auto rounded-t-lg bg-white p-4 sm:rounded-lg">
+    <motion.div
+      role="dialog"
+      aria-label="Citation"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      className="fixed inset-0 z-10 flex items-end bg-slate-900/25 backdrop-blur-sm sm:items-center"
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 40, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 40, scale: 0.97 }}
+        className="glass-strong mx-auto max-h-[90vh] w-full max-w-3xl overflow-auto rounded-t-3xl p-5 sm:rounded-3xl"
+      >
         <div className="mb-3 flex items-start gap-4">
           <p className="flex-1 text-sm">
             <strong>
@@ -66,14 +86,14 @@ export function CitationViewer({ citation, file, onClose }: Props) {
             <br />
             <q className="text-slate-700">{citation.quote}</q>
           </p>
-          <button type="button" onClick={onClose} className="text-sm underline">
+          <button type="button" onClick={onClose} className="glass-inset rounded-full px-3 py-1 text-sm">
             Close
           </button>
         </div>
         {problem && <p className="mb-2 text-xs text-amber-700">{problem}</p>}
         {isPdf ? (
           <div className="relative">
-            <canvas ref={canvas} className="max-w-full border" />
+            <canvas ref={canvas} className="max-w-full rounded-xl shadow-md" />
             {marks.map((m, i) => (
               <span
                 key={i}
@@ -85,7 +105,7 @@ export function CitationViewer({ citation, file, onClose }: Props) {
         ) : (
           <p className="text-xs text-slate-500">Page previews are available for PDFs; this quote was checked against the file&apos;s text.</p>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

@@ -101,3 +101,7 @@ Chosen: render the cited page to a canvas with pdf.js, glue the page's text frag
 ## 25. Self-hosting is one `docker compose up` with Ollama, models baked into the image
 
 Chosen: a Compose file with four services (Ollama, a one-off model pull, the API, the web app), the API image carrying both small retrieval models, and the web port bound to 127.0.0.1 only. Alternative: ask self-hosters to install Python, Node and Ollama themselves. People who need privacy are often not developers; one command that keeps everything on the machine is the feature. Baking the models in makes the image bigger (about 1.5 GB) but means the app works offline after the first pull, and binding to localhost stops it being exposed on a shared network by accident.
+
+## 26. Glass look from plain Tailwind, motion from the `motion` library
+
+Chosen: three small CSS utilities (`glass`, `glass-strong`, `glass-inset`) built on `backdrop-filter`, and Motion (MIT) for the animations: answers sliding in, panels opening to their real height, the citation viewer rising from the bottom. Alternatives: a glass component kit, or SVG "liquid glass" refraction. Glass kits wrap the same few CSS lines in a dependency, and refraction filters only render properly in Chromium and stutter on phones. Only the large panels blur (smaller surfaces get tint only), the blur is lighter below 640 px, and the page falls back to solid panels and no movement when the device asks for reduced transparency or reduced motion.
