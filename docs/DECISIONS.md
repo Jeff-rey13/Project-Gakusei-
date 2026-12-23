@@ -93,3 +93,7 @@ Chosen: vectors are computed at upload and stored with the file; each question b
 ## 23. Plain React state, no UI or data-fetching libraries
 
 Chosen: a handful of client components with `useState`, a 60-line typed `fetch` wrapper, and Tailwind. Alternative: React Query, a component library (shadcn/ui, MUI) or a global store. The page has one list of files and a list of answers; libraries would add more code to explain than they remove. React escapes every string it renders, so as long as nothing uses `dangerouslySetInnerHTML`, document text can't become markup; a test checks that a `<script>` in an answer stays text.
+
+## 24. Highlight by matching pdf.js text fragments, drawn over a canvas
+
+Chosen: render the cited page to a canvas with pdf.js, glue the page's text fragments into one whitespace-free string, find the quote in it, and draw boxes over the fragments it spans. Alternative: pdf.js's full text layer with the browser's find, or a PDF viewer component. pdf.js splits text at arbitrary points (mid-word, mid-line), so searching fragment by fragment misses most quotes; a viewer component brings toolbars and its own CSP needs. The matching is a 20-line pure function with unit tests, and the PDF is fetched from the session's own endpoint, so it never leaves the visitor's session.

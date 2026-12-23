@@ -8,8 +8,11 @@ import { FileList } from "./FileList";
 
 type Turn = { question: string; answer: Answer };
 
-export function Workspace({ onOpenCitation }: { onOpenCitation: (c: Citation) => void }) {
+type Props = { onOpenCitation: (c: Citation) => void; onFilesChange: (files: FileInfo[]) => void };
+
+export function Workspace({ onOpenCitation, onFilesChange }: Props) {
   const [files, setFiles] = useState<FileInfo[]>([]);
+  useEffect(() => onFilesChange(files), [files, onFilesChange]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
