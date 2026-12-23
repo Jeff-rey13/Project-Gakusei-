@@ -65,3 +65,11 @@ Chosen: RRF over the top 50 of BM25 and of embeddings. Alternative: a weighted s
 ## 16. Cross-encoder re-ranks only hybrid's top 20
 
 Chosen: `ms-marco-MiniLM-L-6-v2` scores the top 20 hybrid candidates. Alternative: re-rank everything, or use a larger re-ranker such as `bge-reranker-base`. A cross-encoder runs the full model once per (query, passage) pair, so cost grows with depth; 20 keeps a question to a few hundred milliseconds on CPU while the gold passage is almost always already in hybrid's top 20. The six-layer MiniLM is the smallest model trained on MS MARCO relevance and is Apache-2.0 licensed.
+
+## 17. Two gates for honesty: a re-ranker threshold before the model, a quote check after
+
+Chosen: skip the model entirely when the best cross-encoder score is below a calibrated threshold; after it answers, keep only citations whose quote appears word for word (whitespace and curly quotes aside) in the cited passage, and flag the answer if none survive. Alternative: trust the model to say "I don't know" and to quote correctly. Small models answer confidently from weak passages and paraphrase inside quotation marks; code checks are cheap, deterministic and testable. The cross-encoder's score is used because, unlike BM25 or RRF scores, it's an absolute relevance judgement comparable across questions.
+
+## 18. Counting questions are answered by code
+
+Chosen: "how many times does X appear" is answered by a whole-word, case-insensitive count over every page, with a per-page breakdown; other whole-document questions ("list every...") get an honest "needs the whole document" reply. Alternative: let the model count from the top passages. It only sees five passages, so any count it gives is a guess.

@@ -1,9 +1,10 @@
 import json
+import zipfile
 from pathlib import Path
 
 import pytest
 
-from bench.datasets import Dataset, Query, squad_v1, squad_v2_unanswerable
+from bench.datasets import Dataset, Query, scifact, squad_v1, squad_v2_unanswerable
 
 SQUAD = {
     "data": [
@@ -63,3 +64,18 @@ def test_samples_are_fixed_by_seed() -> None:
     assert data.sample(10).queries == data.sample(10).queries
     assert data.sample(10).queries != data.sample(10, seed=7).queries
     assert len(data.sample(500).queries) == 50
+
+
+def test_scifact_reads_corpus_claims_and_test_qrels(tmp_path: Path) -> None:
+    path = tmp_path / "scifact.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr(
+            "scifact/corpus.jsonl",
+            '{"_id": "10", "title": "Owls", "text": "Owls see in the dark."}\n'
+            '{"_id": "11", "title": "Tea", "text": "Tea has caffeine."}\n',
+        )
+        archive.writestr("scifact/queries.jsonl", '{"_id": "1", "text": "Owls see at night."}\n')
+        archive.writestr("scifact/qrels/test.tsv", "query-id\tcorpus-id\tscore\n1\t10\t1\n")
+    data = scifact(path)
+    assert data.corpus["10"] == "Owls\n\nOwls see in the dark."
+    assert data.queries == [Query("1", "Owls see at night.", frozenset({"10"}))]

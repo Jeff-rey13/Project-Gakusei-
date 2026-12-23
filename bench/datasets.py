@@ -1,12 +1,16 @@
 """Benchmark datasets in one shape: a corpus of documents and queries with gold labels."""
 
+import csv
+import io
 import json
 import random
+import zipfile
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from bench.data import SQUAD_V1, SQUAD_V2, require
+from bench.data import SCIFACT, SQUAD_V1, SQUAD_V2, require
 
 SEED = 42
 
@@ -60,3 +64,22 @@ def squad_v1(path: Path | None = None) -> Dataset:
 def squad_v2_unanswerable(path: Path | None = None) -> Dataset:
     """SQuAD v2 dev questions written to have no answer in the corpus."""
     return _squad(path or require(SQUAD_V2), "squad_v2_unanswerable", unanswerable=True)
+
+
+def scifact(path: Path | None = None) -> Dataset:
+    """BEIR SciFact test split: scientific claims against ~5,000 paper abstracts."""
+    with zipfile.ZipFile(path or require(SCIFACT)) as archive:
+
+        def jsonl(name: str) -> list[dict[str, Any]]:
+            return [json.loads(line) for line in archive.read(f"scifact/{name}").splitlines()]
+
+        corpus = {d["_id"]: f"{d['title']}\n\n{d['text']}" for d in jsonl("corpus.jsonl")}
+        claims = {q["_id"]: q["text"] for q in jsonl("queries.jsonl")}
+        qrels = io.StringIO(archive.read("scifact/qrels/test.tsv").decode())
+
+    relevant: defaultdict[str, set[str]] = defaultdict(set)
+    for row in csv.DictReader(qrels, delimiter="\t"):
+        if int(row["score"]) > 0:
+            relevant[row["query-id"]].add(row["corpus-id"])
+    queries = [Query(qid, claims[qid], frozenset(docs)) for qid, docs in relevant.items()]
+    return Dataset("scifact", corpus, queries)
