@@ -121,3 +121,7 @@ Chosen: solid surfaces with hairline borders, the owl's uniform navy for ink and
 ## 30. Glass, rebuilt on the owl palette with measured contrast
 
 Chosen: frosted panels (24px blur, 30% tint) over soft navy, amber and teal shapes that drift at three depths with the pointer, a 1px rim and top highlight lit from above, muted navy rims in dark mode, and hover lifts on transform only. The first glass attempt looked flat because there was almost nothing behind the glass to blur. Text colours were set by computing WCAG contrast over the worst case (canvas, strongest shape and tint stacked), so every text colour stays at 4.5:1 or better in both modes. Panels turn solid when the browser can't blur or the device asks for less transparency, and the parallax and lifts stop under reduced motion. Alternative: stay with flat surfaces (decision 29), which was easier to keep legible but lost the depth the owner wanted.
+
+## 31. ONNX Runtime for the deployed API, PyTorch for the benchmark
+
+Chosen: the deployed image runs both models from their official ONNX exports with onnxruntime and the fast tokenizer, without PyTorch. Alternative: ship sentence-transformers on PyTorch everywhere, or pay for a bigger host. Why: Hugging Face now charges for Docker Spaces and Render's free tier has 512 MB; with PyTorch the API used 677 MB, with ONNX 397 MB. A parity check on 50 SQuAD questions gave the same top-1 and top-10 passages and re-ranker scores within 1e-5, so the benchmark (still run on PyTorch) describes what the live app does.

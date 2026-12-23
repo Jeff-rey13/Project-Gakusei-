@@ -30,7 +30,8 @@ Versions are pinned in `pyproject.toml`, `uv.lock`, `web/package.json` and `web/
 |---|---|
 | FastAPI, Pydantic, pdfplumber, pdfminer.six, python-docx, PyYAML, bm25s, PyStemmer | MIT (PyStemmer also BSD) |
 | uvicorn, httpx2, pypdf | BSD-3-Clause |
-| python-multipart, sentence-transformers, transformers, huggingface-hub | Apache-2.0 |
+| python-multipart, sentence-transformers, transformers, huggingface-hub, tokenizers | Apache-2.0 |
+| ONNX Runtime | MIT |
 | PyTorch | BSD-3-Clause and other permissive licences |
 | NumPy | BSD-3-Clause and other permissive licences |
 | pypdfium2 | BSD-3-Clause / Apache-2.0 (bundles PDFium) |
