@@ -14,7 +14,7 @@ import httpx2
 Provider = Literal["groq", "ollama"]
 
 DEFAULTS: dict[Provider, tuple[str, str]] = {
-    "groq": ("https://api.groq.com/openai/v1", "llama-3.1-8b-instant"),
+    "groq": ("https://api.groq.com/openai/v1", "qwen/qwen3.8-27b"),
     "ollama": ("http://localhost:11434", "qwen3:4b"),
 }
 # Rate limits and brief overloads are worth waiting out; other errors aren't.
