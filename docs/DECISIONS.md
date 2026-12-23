@@ -45,3 +45,7 @@ Chosen: 200-word windows with 40 words of overlap, restarted on every page, cut 
 ## 11. Datasets pinned by SHA-256, samples drawn in code with seed 42
 
 Chosen: `make data` downloads from the original URLs and refuses any file whose hash differs; question samples come from `random.Random(42)` at run time. Alternative: commit the datasets, or commit lists of sampled ids. Committing data bloats the repo and redistributes it; the hash check gives the same guarantee (identical inputs everywhere) and fails loudly if upstream ever changes. The whole dev set of paragraphs stays in the corpus, so retrieval has to find the gold paragraph among ~2,000, not among 500.
+
+## 12. BM25 with bm25s, English stopwords and Snowball stemming
+
+Chosen: `bm25s` with stemming, dropping zero-score documents from results. Alternative: `rank_bm25`, or Elasticsearch/OpenSearch. `rank_bm25` scores every document in pure Python per query, which is slow on 5,000 abstracts; a search server is a whole extra service for a demo. `bm25s` precomputes scores into a sparse matrix and queries in well under a millisecond. Zero-score documents share no words with the query, so returning them would only feed noise into rank fusion.
