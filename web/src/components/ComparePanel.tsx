@@ -12,7 +12,7 @@ export function ComparePanel({ files }: { files: FileInfo[] }) {
 
   if (files.length < 2)
     return (
-      <p className="px-2 pt-6 text-center text-sm text-slate-500">
+      <p className="px-2 pt-6 text-center text-sm text-muted">
         Add two sources to compare them. Differences are found by a real text diff; the model only explains them.
       </p>
     );
@@ -34,7 +34,7 @@ export function ComparePanel({ files }: { files: FileInfo[] }) {
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="glass-inset min-w-0 flex-1 rounded-full px-3 py-1.5 text-sm"
+      className="min-w-0 flex-1 rounded-full border border-line bg-sunken px-3 py-1.5 text-sm text-ink"
     >
       <option value="">{label}</option>
       {files.map((f) => (
@@ -54,24 +54,24 @@ export function ComparePanel({ files }: { files: FileInfo[] }) {
           type="button"
           disabled={!a || !b || a === b || busy}
           onClick={run}
-          className="rounded-full bg-slate-900 px-4 py-1.5 text-sm text-white transition-opacity disabled:opacity-40"
+          className="rounded-full bg-brand px-4 py-1.5 text-sm text-brand-ink transition-opacity disabled:opacity-40"
         >
           {busy ? "Comparing…" : "Compare"}
         </button>
       </div>
-      {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
+      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
       {result && (
         <div className="mt-3 space-y-2 text-sm">
           {result.explanation && <p>{result.explanation}</p>}
           {result.changes.slice(0, 20).map((c, i) => (
-            <div key={i} className="glass-inset rounded-xl p-2 font-mono text-xs">
+            <div key={i} className="border border-line bg-sunken rounded-xl p-2 font-mono text-xs">
               <span className="font-sans font-semibold capitalize">{c.kind}</span>
-              {c.before && <p className="text-red-700">− {c.before}</p>}
-              {c.after && <p className="text-green-700">+ {c.after}</p>}
+              {c.before && <p className="text-danger">− {c.before}</p>}
+              {c.after && <p className="text-emerald-700 dark:text-emerald-400">+ {c.after}</p>}
             </div>
           ))}
           {result.changes.length > 20 && (
-            <p className="text-xs text-slate-500">…and {result.changes.length - 20} more changes.</p>
+            <p className="text-xs text-muted">…and {result.changes.length - 20} more changes.</p>
           )}
         </div>
       )}

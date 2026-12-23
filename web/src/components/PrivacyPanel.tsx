@@ -14,9 +14,9 @@ export function PrivacyPanel() {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 rounded-full bg-white/60 px-3 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-white transition-colors hover:bg-white"
+        className="flex items-center gap-1.5 rounded-full bg-sunken px-3 py-1.5 text-xs font-medium text-ink ring-1 ring-line transition-colors hover:bg-canvas"
       >
-        <ShieldCheck aria-hidden className="h-4 w-4 text-emerald-600" />
+        <ShieldCheck aria-hidden className="h-4 w-4 text-brand" />
         <span>Where your files go</span>
       </button>
       <AnimatePresence>
@@ -25,7 +25,7 @@ export function PrivacyPanel() {
             initial={{ opacity: 0, y: -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            className="glass-strong absolute right-0 z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl p-4 text-sm text-slate-700"
+            className="panel absolute right-0 z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl p-4 text-sm text-ink"
           >
             <ul className="list-disc space-y-1.5 pl-4">
               <li>Files are held in the server&apos;s memory, tied to a random session cookie only your browser has.</li>

@@ -22,7 +22,7 @@ function Owl() {
       alt=""
       width={32}
       height={32}
-      className="h-8 w-8 shrink-0 rounded-full bg-white shadow-sm ring-1 ring-white"
+      className="h-8 w-8 shrink-0 rounded-full bg-surface ring-1 ring-line"
     />
   );
 }
@@ -53,7 +53,7 @@ export function ChatPanel({ notebook, onOpenCitation, className }: Props) {
       className={className}
       action={
         files.length > 0 && (
-          <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
+          <span className="rounded-full bg-sunken px-2 py-0.5 text-xs text-muted tabular-nums">
             {sources} of {files.length} {files.length === 1 ? "source" : "sources"}
           </span>
         )
@@ -63,10 +63,10 @@ export function ChatPanel({ notebook, onOpenCitation, className }: Props) {
         {!turns.length && !pending && (
           <div className="mx-auto flex max-w-md flex-col items-center gap-3 pt-6 text-center">
             <Image src="/gakusei-owl.svg" alt="Gakusei owl mascot" width={88} height={88} priority className="rounded-3xl" />
-            <h3 className="bg-linear-to-r from-indigo-600 via-violet-600 to-amber-500 bg-clip-text text-xl font-semibold text-transparent">
+            <h3 className="text-xl font-semibold tracking-tight text-balance text-ink">
               {files.length ? "What would you like to know?" : "Add a source to get started"}
             </h3>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-muted">
               {files.length
                 ? "Every answer cites the page and quotes it word for word. Specific questions work best, and if the answer isn't in your sources, Gakusei says so."
                 : "Add a PDF, DOCX or TXT file under Sources, then ask questions about it in plain English."}
@@ -80,7 +80,7 @@ export function ChatPanel({ notebook, onOpenCitation, className }: Props) {
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => send(s)}
-                    className="glass-inset rounded-full px-3 py-1.5 text-xs text-slate-700 hover:bg-white/80"
+                    className="border border-line bg-sunken rounded-full px-3 py-1.5 text-xs text-ink hover:bg-surface"
                   >
                     {s}
                   </motion.button>
@@ -114,11 +114,11 @@ export function ChatPanel({ notebook, onOpenCitation, className }: Props) {
             <Question text={pending} />
             <div className="flex items-center gap-3">
               <Owl />
-              <span className="flex items-center gap-1 rounded-2xl bg-white/70 px-4 py-3" aria-label="Reading your sources">
+              <span className="flex items-center gap-1 rounded-2xl bg-sunken px-4 py-3" aria-label="Reading your sources">
                 {[0, 1, 2].map((i) => (
                   <motion.span
                     key={i}
-                    className="h-1.5 w-1.5 rounded-full bg-indigo-500"
+                    className="h-1.5 w-1.5 rounded-full bg-mark"
                     animate={{ opacity: [0.3, 1, 0.3], y: [0, -3, 0] }}
                     transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15 }}
                   />
@@ -129,19 +129,19 @@ export function ChatPanel({ notebook, onOpenCitation, className }: Props) {
         )}
 
         {error && (
-          <p role="alert" className="rounded-2xl border border-red-200/70 bg-red-50/80 px-4 py-2 text-sm text-red-800">
+          <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/10 px-4 py-2 text-sm text-danger">
             {error}
           </p>
         )}
       </div>
 
-      <div className="border-t border-white/60 p-3">
+      <div className="border-t border-line p-3">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             send(question);
           }}
-          className="flex items-center gap-2 rounded-full bg-white/80 p-1.5 pl-4 shadow-sm ring-1 ring-slate-200/70 focus-within:ring-2 focus-within:ring-indigo-400"
+          className="flex items-center gap-2 rounded-full bg-surface p-1.5 pl-4 shadow-sm ring-1 ring-line focus-within:ring-2 focus-within:ring-brand/30"
         >
           <input
             value={question}
@@ -149,7 +149,7 @@ export function ChatPanel({ notebook, onOpenCitation, className }: Props) {
             maxLength={500}
             placeholder={files.length ? "Ask about your sources…" : "Add a source to start"}
             disabled={!files.length}
-            className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
+            className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-faint"
             aria-label="Question"
           />
           <motion.button
@@ -157,12 +157,12 @@ export function ChatPanel({ notebook, onOpenCitation, className }: Props) {
             whileTap={{ scale: 0.9 }}
             disabled={!question.trim() || !sources || !!pending}
             aria-label="Ask"
-            className="grid h-9 w-9 place-items-center rounded-full bg-linear-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/30 transition-opacity disabled:opacity-30"
+            className="grid h-9 w-9 place-items-center rounded-full bg-brand text-brand-ink transition-opacity disabled:opacity-30"
           >
             <ArrowUp aria-hidden className="h-4 w-4" />
           </motion.button>
         </form>
-        <p className="mt-2 text-center text-[11px] text-slate-500">{DEMO_NOTICE}</p>
+        <p className="mt-2 text-center text-xs text-muted">{DEMO_NOTICE}</p>
       </div>
     </Panel>
   );
@@ -171,7 +171,7 @@ export function ChatPanel({ notebook, onOpenCitation, className }: Props) {
 function Question({ text }: { text: string }) {
   return (
     <div className="flex justify-end">
-      <p className="max-w-[85%] rounded-3xl rounded-br-md bg-linear-to-br from-indigo-500 to-violet-600 px-4 py-2.5 text-sm text-white shadow-md shadow-indigo-500/20">
+      <p className="max-w-[85%] rounded-3xl rounded-br-md bg-brand px-4 py-2.5 text-sm text-brand-ink">
         {text}
       </p>
     </div>

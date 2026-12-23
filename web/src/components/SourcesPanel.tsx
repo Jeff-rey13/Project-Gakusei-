@@ -24,7 +24,13 @@ export function SourcesPanel({ notebook, className }: { notebook: Notebook; clas
       className={className}
       action={
         files.length > 0 && (
-          <button type="button" onClick={removeAll} className="text-xs text-red-700 hover:underline">
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm("Delete all your files and answers from the server? This can't be undone.")) void removeAll();
+            }}
+            className="text-xs text-danger hover:underline"
+          >
             Delete my files
           </button>
         )
@@ -43,17 +49,17 @@ export function SourcesPanel({ notebook, className }: { notebook: Notebook; clas
             take(e.dataTransfer.files);
           }}
           className={`flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-dashed px-4 py-5 text-center transition-colors ${
-            dragging ? "border-indigo-500 bg-indigo-50/70" : "border-indigo-200 hover:border-indigo-400 hover:bg-white/50"
+            dragging ? "border-brand bg-sunken" : "border-line hover:border-brand/40 hover:bg-sunken"
           }`}
         >
           {uploading ? (
-            <Loader2 aria-hidden className="h-6 w-6 animate-spin text-indigo-600" />
+            <Loader2 aria-hidden className="h-6 w-6 animate-spin text-brand" />
           ) : (
-            <Upload aria-hidden className="h-6 w-6 text-indigo-600" />
+            <Upload aria-hidden className="h-6 w-6 text-brand" />
           )}
           <span className="text-sm font-medium">{uploading ? "Reading…" : "Add sources"}</span>
-          <span className="text-xs text-slate-500">Drop or browse · PDF, DOCX, TXT</span>
-          <span className="text-[11px] text-slate-400">Up to 5 files, 10 MB each, 300 pages</span>
+          <span className="text-xs text-muted">Drop or browse · PDF, DOCX, TXT</span>
+          <span className="text-xs text-faint">Up to 5 files, 10 MB each, 300 pages</span>
           <input
             ref={input}
             type="file"
@@ -66,16 +72,16 @@ export function SourcesPanel({ notebook, className }: { notebook: Notebook; clas
         </label>
 
         {uploadError && (
-          <p role="alert" className="rounded-2xl border border-red-200/70 bg-red-50/80 px-3 py-2 text-xs text-red-800">
+          <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
             {uploadError}
           </p>
         )}
 
         {files.length > 1 && (
-          <label className="flex items-center gap-2 px-3 text-xs text-slate-600">
+          <label className="flex items-center gap-2 px-3 text-xs text-muted">
             <input
               type="checkbox"
-              className="h-4 w-4 accent-indigo-600"
+              className="h-4 w-4 accent-[var(--brand)]"
               checked={allOn}
               onChange={() => selectAll(!allOn)}
             />

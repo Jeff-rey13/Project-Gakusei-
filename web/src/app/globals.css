@@ -1,53 +1,87 @@
 @import "tailwindcss";
 
-/* Colour behind the glass: soft blobs in the owl's amber plus an indigo accent.
-   Fixed and painted once, so scrolling doesn't re-blur a moving background. */
+/* One palette, taken from the owl: uniform navy for ink and actions, and the amber
+   of its eyes as the single accent. Amber always means evidence: citation markers
+   and the highlighted quote on the page share it. */
+:root {
+  --canvas: #f3f4f7;
+  --surface: #fcfcfd;
+  --sunken: #eff1f5;
+  --line: #e1e5ec;
+  --ink: #172033;
+  --muted: #576072;
+  --faint: #6b7385;
+  --brand: #1d2b4f;
+  --brand-ink: #f6f7fa;
+  --mark: #f2b632;
+  --mark-soft: #fbeecb;
+  --mark-ink: #6a4900;
+  --danger: #b42318;
+  --shadow: 0 1px 2px rgb(23 32 51 / 0.04), 0 12px 32px -16px rgb(23 32 51 / 0.14);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0d121b;
+    --surface: #141a25;
+    --sunken: #1a212e;
+    --line: #273044;
+    --ink: #e7eaf0;
+    --muted: #a3abbb;
+    --faint: #8f98aa;
+    --brand: #dfe5f1;
+    --brand-ink: #111827;
+    --mark: #f2b632;
+    --mark-soft: #3a2d10;
+    --mark-ink: #f6d27c;
+    --danger: #f97066;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-mark: var(--mark);
+  --color-mark-soft: var(--mark-soft);
+  --color-mark-ink: var(--mark-ink);
+  --color-danger: var(--danger);
+}
+
+html {
+  touch-action: manipulation;
+}
+
 body {
-  min-height: 100dvh;
-  background:
-    radial-gradient(40rem 30rem at 10% -5%, rgb(245 166 35 / 0.35), transparent 70%),
-    radial-gradient(35rem 30rem at 95% 15%, rgb(99 102 241 / 0.3), transparent 70%),
-    radial-gradient(40rem 35rem at 50% 110%, rgb(244 163 160 / 0.3), transparent 70%),
-    #f8f7fb;
-  background-attachment: fixed;
-  color: var(--color-slate-900);
+  background: var(--canvas);
+  color: var(--ink);
 }
 
-@utility glass {
-  background-color: rgb(255 255 255 / 0.55);
-  border: 1px solid rgb(255 255 255 / 0.6);
-  box-shadow:
-    0 8px 32px rgb(31 38 135 / 0.08),
-    inset 0 1px 0 rgb(255 255 255 / 0.7);
-  backdrop-filter: blur(16px) saturate(160%);
+/* Radius rule: panels 16px, inner surfaces 12px, anything you press is a pill. */
+@utility panel {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: var(--shadow);
 }
 
-/* For overlays: more opaque so page text underneath can't bleed through. */
-@utility glass-strong {
-  background-color: rgb(255 255 255 / 0.8);
-  border: 1px solid rgb(255 255 255 / 0.7);
-  box-shadow: 0 24px 64px rgb(31 38 135 / 0.18);
-  backdrop-filter: blur(24px) saturate(160%);
+::selection {
+  background: var(--mark-soft);
 }
 
-/* Small inner surfaces sit on glass already, so they get tint without another blur. */
-@utility glass-inset {
-  background-color: rgb(255 255 255 / 0.5);
-  border: 1px solid rgb(255 255 255 / 0.5);
-}
-
-/* Phones pay heavily for big blur radii; a lighter blur looks nearly the same. */
-@media (max-width: 640px) {
-  .glass {
-    backdrop-filter: blur(10px) saturate(150%);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .glass,
-  .glass-strong,
-  .glass-inset {
-    background-color: white;
-    backdrop-filter: none;
-  }
+/* Keyboard users always see where they are; mouse clicks don't draw the ring. */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }

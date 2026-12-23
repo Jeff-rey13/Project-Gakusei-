@@ -37,6 +37,9 @@ Versions are pinned in `pyproject.toml`, `uv.lock`, `web/package.json` and `web/
 | Pillow | MIT-CMU |
 | Next.js, React, Tailwind CSS | MIT |
 | pdf.js (`pdfjs-dist`) | Apache-2.0 |
+| Motion (`motion`) | MIT |
+| Lucide icons (`lucide-react`) | ISC |
+| Geist and Geist Mono fonts (via `next/font`, self-hosted) | SIL Open Font License 1.1 |
 | sharp (installed by Next.js for image optimisation) | Apache-2.0; its prebuilt binaries bundle libvips, which is **LGPL-3.0**, dynamically linked |
 
 No GPL dependency is used. The only copyleft component is libvips inside sharp's

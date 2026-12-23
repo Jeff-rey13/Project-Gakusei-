@@ -12,7 +12,7 @@ type Props = {
 };
 
 export function FileList({ files, selected, onToggle, onRemove }: Props) {
-  if (!files.length) return <p className="px-3 text-center text-xs text-slate-500">Sources you add appear here.</p>;
+  if (!files.length) return <p className="px-3 text-center text-xs text-muted">Sources you add appear here.</p>;
   return (
     <ul className="space-y-2">
       <AnimatePresence initial={false}>
@@ -23,20 +23,20 @@ export function FileList({ files, selected, onToggle, onRemove }: Props) {
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, x: 24 }}
-            className="glass-inset rounded-2xl px-3 py-2.5"
+            className="border border-line bg-sunken rounded-2xl px-3 py-2.5"
           >
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
-                className="h-4 w-4 accent-indigo-600"
+                className="h-4 w-4 accent-[var(--brand)]"
                 checked={selected.has(file.id)}
                 onChange={() => onToggle(file.id)}
                 aria-label={`Search ${file.name}`}
               />
-              <FileText aria-hidden className="h-4 w-4 shrink-0 text-rose-500" />
+              <FileText aria-hidden className="h-4 w-4 shrink-0 text-faint" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{file.name}</span>
-                <span className="block text-[11px] text-slate-500">
+                <span className="block text-xs text-muted">
                   {file.kind.toUpperCase()} · {file.pages} {file.pages === 1 ? "page" : "pages"}
                 </span>
               </span>
@@ -44,13 +44,13 @@ export function FileList({ files, selected, onToggle, onRemove }: Props) {
                 type="button"
                 onClick={() => onRemove(file.id)}
                 aria-label={`Remove ${file.name}`}
-                className="rounded-full p-1 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-700"
+                className="-m-1 rounded-full p-2 text-faint transition-colors hover:bg-danger/10 hover:text-danger"
               >
                 <X aria-hidden className="h-3.5 w-3.5" />
               </button>
             </div>
             {file.warnings.map((warning) => (
-              <p key={warning} className="mt-1 pl-14 text-[11px] text-amber-800">
+              <p key={warning} className="mt-1 pl-14 text-xs text-mark-ink">
                 {warning}
               </p>
             ))}

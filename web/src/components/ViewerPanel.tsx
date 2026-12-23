@@ -29,7 +29,7 @@ export function ViewerPanel({ files, citation, tab, onTab, onClose, className }:
       icon={BookOpen}
       className={className}
       action={
-        <div role="tablist" className="flex rounded-full bg-white/60 p-0.5 ring-1 ring-white">
+        <div role="tablist" className="flex rounded-full bg-sunken p-0.5 ring-1 ring-line">
           {tabs.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -38,7 +38,7 @@ export function ViewerPanel({ files, citation, tab, onTab, onClose, className }:
               aria-selected={tab === id}
               onClick={() => onTab(id)}
               className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs transition-colors ${
-                tab === id ? "bg-indigo-600 text-white shadow-sm" : "text-slate-600 hover:text-slate-900"
+                tab === id ? "bg-brand text-brand-ink" : "text-muted hover:text-ink"
               }`}
             >
               <Icon aria-hidden className="h-3.5 w-3.5" />
@@ -60,9 +60,9 @@ export function ViewerPanel({ files, citation, tab, onTab, onClose, className }:
           />
         ) : (
           <div className="flex flex-col items-center gap-2 px-4 pt-10 text-center">
-            <FileSearch aria-hidden className="h-8 w-8 text-indigo-300" />
-            <p className="text-sm font-medium text-slate-700">Click a citation to see its page</p>
-            <p className="text-xs text-slate-500">The quoted words are highlighted on the original PDF page.</p>
+            <FileSearch aria-hidden className="h-8 w-8 text-faint" />
+            <p className="text-sm font-medium text-ink">Click a citation to see its page</p>
+            <p className="text-xs text-muted">The quoted words are highlighted on the original PDF page.</p>
           </div>
         )}
       </div>

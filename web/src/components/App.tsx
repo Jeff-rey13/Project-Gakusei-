@@ -40,8 +40,8 @@ export function App() {
         <header className="flex items-center gap-3 px-4 py-3">
           <Image src="/gakusei-owl.svg" alt="Gakusei owl mascot" width={40} height={40} priority className="rounded-xl" />
           <div className="min-w-0">
-            <h1 className="text-lg leading-tight font-semibold tracking-tight">Gakusei</h1>
-            <p className="hidden text-xs text-slate-600 sm:block">Answers from your documents, with the page and quote.</p>
+            <h1 translate="no" className="text-lg leading-tight font-semibold tracking-tight">Gakusei</h1>
+            <p className="hidden text-xs text-muted sm:block">Answers from your documents, with the page and quote.</p>
           </div>
           <div className="ml-auto">
             <PrivacyPanel />
@@ -61,7 +61,7 @@ export function App() {
           />
         </main>
 
-        <nav className="glass mx-3 mb-3 grid grid-cols-3 rounded-full p-1 lg:hidden" aria-label="Panels">
+        <nav className="panel mx-3 mb-3 grid grid-cols-3 rounded-full p-1 lg:hidden" aria-label="Panels">
           {PANES.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -69,7 +69,7 @@ export function App() {
               aria-current={pane === id}
               onClick={() => setPane(id)}
               className={`flex items-center justify-center gap-1.5 rounded-full py-2 text-xs font-medium transition-colors ${
-                pane === id ? "bg-indigo-600 text-white shadow-sm" : "text-slate-600"
+                pane === id ? "bg-brand text-brand-ink" : "text-muted"
               }`}
             >
               <Icon aria-hidden className="h-4 w-4" />

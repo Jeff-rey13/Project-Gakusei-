@@ -59,39 +59,39 @@ export function CitationViewer({ citation, file, onClose }: Props) {
 
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
-      <div className="flex items-start gap-3 rounded-2xl bg-white/70 p-3 ring-1 ring-white">
+      <div className="flex items-start gap-3 rounded-2xl bg-sunken p-3 ring-1 ring-line">
         <p className="min-w-0 flex-1 text-sm">
           <strong className="block truncate">
             [{citation.number}] {citation.file_name} · page {citation.page}
           </strong>
-          <q className="text-slate-700">{citation.quote}</q>
+          <q className="text-ink">{citation.quote}</q>
         </p>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close page"
-          className="rounded-full p-1 text-slate-500 transition-colors hover:bg-white hover:text-slate-900"
+          className="-m-1 rounded-full p-2 text-muted transition-colors hover:bg-canvas hover:text-ink"
         >
           <X aria-hidden className="h-4 w-4" />
         </button>
       </div>
-      {problem && <p className="text-xs text-amber-700">{problem}</p>}
+      {problem && <p className="text-xs text-mark-ink">{problem}</p>}
       {isPdf ? (
         <div className="relative">
-          <canvas ref={canvas} className="max-w-full rounded-xl bg-white shadow-md" />
+          <canvas ref={canvas} className="max-w-full rounded-xl bg-white shadow-sm" />
           {marks.map((m, i) => (
             <motion.span
               key={i}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.15 + i * 0.03 }}
-              className="pointer-events-none absolute rounded-sm bg-yellow-300/50"
+              className="pointer-events-none absolute rounded-sm bg-mark/45"
               style={{ left: m.left, top: m.top, width: m.width, height: m.height }}
             />
           ))}
         </div>
       ) : (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted">
           Page previews are available for PDFs; this quote was checked against the file&apos;s text.
         </p>
       )}

@@ -13,7 +13,7 @@ const METHOD_LABELS: Record<string, string> = {
 };
 
 const ACTION =
-  "glass-inset rounded-full px-3 py-1 text-xs transition-colors hover:bg-white/80";
+  "border border-line bg-sunken rounded-full px-3 py-1 text-xs transition-colors hover:bg-surface";
 
 type Props = {
   question: string;
@@ -40,21 +40,21 @@ export function AnswerCard({ question, answer, onOpenCitation }: Props) {
   }
 
   return (
-    <article className="space-y-3 rounded-3xl rounded-tl-md bg-white/75 p-4 shadow-sm ring-1 ring-white">
+    <article className="space-y-3 rounded-3xl rounded-tl-md bg-surface p-4 shadow-sm ring-1 ring-line">
       {answer.status === "unverified" && (
-        <p className="rounded-xl bg-amber-100/80 px-3 py-1.5 text-xs text-amber-900">
+        <p className="rounded-xl bg-mark-soft px-3 py-1.5 text-xs text-mark-ink">
           The quotes for this answer couldn&apos;t be found word for word in your documents, so its citations were removed.
           Treat it with care.
         </p>
       )}
-      <p className="leading-relaxed">
+      <p className="text-[15px] leading-relaxed">
         {splitCitations(answer.text).map((part, i) =>
           typeof part === "number" && byNumber.has(part) ? (
             <button
               key={i}
               type="button"
               onClick={() => onOpenCitation(byNumber.get(part)!)}
-              className="mx-0.5 rounded-md bg-indigo-100/80 px-1 text-xs font-semibold text-indigo-800 transition-colors hover:bg-indigo-200"
+              className="mx-0.5 rounded-md bg-mark-soft px-1 font-mono text-xs font-semibold text-mark-ink transition-colors hover:bg-mark/40"
             >
               [{part}]
             </button>
@@ -65,7 +65,7 @@ export function AnswerCard({ question, answer, onOpenCitation }: Props) {
       </p>
 
       {answer.status === "not_found" && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted">
           Try a more specific question that uses words from the document, or ask for a summary.
         </p>
       )}
@@ -76,7 +76,7 @@ export function AnswerCard({ question, answer, onOpenCitation }: Props) {
             <li key={c.number}>
               <button type="button" onClick={() => onOpenCitation(c)} className="text-left hover:underline">
                 <span className="font-semibold">[{c.number}]</span> {c.file_name}, page {c.page}:{" "}
-                <q className="text-slate-600">{c.quote}</q>
+                <q className="text-muted">{c.quote}</q>
               </button>
             </li>
           ))}
@@ -95,8 +95,8 @@ export function AnswerCard({ question, answer, onOpenCitation }: Props) {
       )}
 
       {Object.keys(answer.working).length > 0 && (
-        <Disclosure label="Show working" className="text-sm text-slate-700">
-          <p className="mt-2 text-xs text-slate-600">
+        <Disclosure label="Show working" className="text-sm text-ink">
+          <p className="mt-2 text-xs text-muted">
             Top passages from each retrieval method. The answer used{" "}
             <strong>{METHOD_LABELS[answer.used_method ?? ""] ?? answer.used_method}</strong>.
           </p>
@@ -104,16 +104,16 @@ export function AnswerCard({ question, answer, onOpenCitation }: Props) {
             {Object.entries(answer.working).map(([method, passages]) => (
               <section
                 key={method}
-                className={`glass-inset rounded-2xl p-3 ${method === answer.used_method ? "ring-2 ring-inset ring-indigo-400/70" : ""}`}
+                className={`border border-line bg-sunken rounded-2xl p-3 ${method === answer.used_method ? "ring-2 ring-inset ring-mark" : ""}`}
               >
                 <h4 className="text-xs font-semibold">{METHOD_LABELS[method] ?? method}</h4>
                 <ol className="mt-1 space-y-2">
                   {passages.map((p) => (
                     <li key={p.chunk_id} className="text-xs">
-                      <span className="text-slate-500">
+                      <span className="text-muted">
                         {p.file_name} p. {p.page} · score {p.score.toFixed(3)}
                       </span>
-                      <p className="line-clamp-3 text-slate-700">{p.text}</p>
+                      <p className="line-clamp-3 text-ink">{p.text}</p>
                     </li>
                   ))}
                 </ol>
