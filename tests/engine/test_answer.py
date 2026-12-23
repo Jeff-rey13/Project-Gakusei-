@@ -112,7 +112,7 @@ def test_answer_calls_the_model_at_temperature_zero() -> None:
     seen: list[dict[str, object]] = []
     llm = fake_llm(reply("Ten [2].", (2, "borrow up to ten books")), seen)
     assert answer("How many books?", PASSAGES, llm).citations[0].chunk_id == "c2"
-    assert seen[0]["options"] == {"temperature": 0, "seed": 42}
+    assert seen[0]["options"] == {"temperature": 0, "seed": 42, "num_predict": 512}
     assert seen[0]["format"] == "json"
 
 

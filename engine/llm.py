@@ -79,7 +79,7 @@ class LLM:
                     # qwen3 "thinks" out loud by default; that's slow and breaks JSON mode.
                     "think": False,
                     # A cap stops the rare runaway reply that fills the context and errors.
-                "options": {"temperature": 0, "seed": 42, "num_predict": 512},
+                    "options": {"temperature": 0, "seed": 42, "num_predict": 512},
                 },
             )
         data = self._post(path, body)
