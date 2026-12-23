@@ -77,3 +77,15 @@ Chosen: "how many times does X appear" is answered by a whole-word, case-insensi
 ## 19. The benchmark chunks corpora like the app and scores documents, not chunks
 
 Chosen: every corpus goes through the app's own 200/40 chunker; each method returns its top 20 chunks, which are mapped back to their documents (keeping each document's best rank) before recall and MRR are computed. Alternative: index whole SQuAD paragraphs and SciFact abstracts. Whole documents would measure a system we don't ship; chunk-level scoring would count a document twice when two of its chunks rank highly.
+
+## 20. In-memory sessions behind a same-site proxy
+
+Chosen: sessions, files, chunks and vectors live in the API process's memory, keyed by a random 128-bit id in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie; the web app proxies `/api/*` to the backend so the browser only ever talks to one site. Alternative: a database plus object storage, and calling the backend's domain directly. A demo with 24-hour retention doesn't need persistence, and memory makes "delete after 24 hours" trivially true (a restart deletes everything). Calling another domain directly would make the cookie cross-site, which `SameSite=Strict` blocks; the proxy keeps the strict setting and makes CORS a second line of defence rather than the only one.
+
+## 21. Parse uploads in a spawned child process
+
+Chosen: every upload is parsed in a fresh `spawn` process with a 20-second timeout and, on Linux, a 1 GB address-space limit; the child sends back plain `Page` objects. Alternative: parse in a thread. A thread can't be killed when a crafted PDF makes the parser loop, and a memory blow-up would take the whole API down. Spawning costs under a second per file, which is fine for uploads.
+
+## 22. Embeddings computed once per file; indexes built per question
+
+Chosen: vectors are computed at upload and stored with the file; each question builds BM25 and stacks the stored vectors for just the selected files. Alternative: one index per session updated in place. Rebuilding BM25 over at most 300 pages takes milliseconds, and building per question makes the file checkboxes exact without any index bookkeeping.
