@@ -21,6 +21,9 @@ def test_inventory_questions(question: str) -> None:
         "give me the main points",
         "how about this source",
         "and the other file?",
+        "more detailed",
+        "tell me more please",
+        "i want the source to summarised deatiled explanation",
     ],
 )
 def test_overview_questions(question: str) -> None:
@@ -28,7 +31,13 @@ def test_overview_questions(question: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "question", ["When do owls hunt?", "What does the owl eat?", "Which file mentions pricing?"]
+    "question",
+    [
+        "Give more detail on the 1837 party",
+        "When do owls hunt?",
+        "What does the owl eat?",
+        "Which file mentions pricing?",
+    ],
 )
 def test_ordinary_questions_go_to_search(question: str) -> None:
     assert not is_inventory(question) and not is_overview(question)

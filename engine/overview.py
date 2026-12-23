@@ -22,9 +22,17 @@ _INVENTORY = re.compile(
     re.IGNORECASE,
 )
 _OVERVIEW = re.compile(
-    rf"\bsummar(?:y|ise|ize)\b|\boverview\b|\bgist\b|\btl;?dr\b|\bmain\s+(?:points|ideas|topics)\b"
+    rf"\bsummar(?:y|i[sz](?:e|ed|ing))\b|\boverview\b|\bgist\b|\btl;?dr\b|\bmain\s+(?:points|ideas|topics)\b"
     rf"|\bwhat\s+(?:is|are)\s+(?:this|these|the|my)\s+{_DOC}\s+about\b"
     rf"|\bwhat\s+(?:does|do)\s+(?:this|these|the|my)\s+{_DOC}\s+(?:say|cover|contain)\b",
+    re.IGNORECASE,
+)
+# The app keeps no chat history, so a bare follow-up like "more detailed" has
+# nothing to search for. The opening passages are the best guess at "more".
+_FOLLOW_UP = re.compile(
+    r"^\W*(?:(?:give\s+me\s+|i\s+want\s+)?(?:more|more\s+detail(?:s|ed)?|in\s+(?:more\s+)?detail"
+    r"|elaborate|tell\s+me\s+more|go\s+on|continue|explain\s+(?:more|further))"
+    r"(?:\s+please)?)\W*$",
     re.IGNORECASE,
 )
 
@@ -86,7 +94,7 @@ _DOC_WORD = re.compile(rf"{_DOC}$")
 
 
 def is_overview(question: str) -> bool:
-    if _OVERVIEW.search(question):
+    if _OVERVIEW.search(question) or _FOLLOW_UP.match(question):
         return True
     words = re.findall(r"[a-z]+", question.lower())
     docs = [w for w in words if _DOC_WORD.match(w)]
