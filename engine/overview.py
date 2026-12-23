@@ -33,8 +33,64 @@ def is_inventory(question: str) -> bool:
     return bool(_INVENTORY.search(question))
 
 
+# Words that carry no topic. A question made only of these plus "source"/"file"
+# ("how about this source?") is asking for an overview, not for a fact.
+_FILLER = frozenset(
+    (
+        "a",
+        "about",
+        "all",
+        "and",
+        "another",
+        "any",
+        "anything",
+        "are",
+        "can",
+        "could",
+        "describe",
+        "do",
+        "does",
+        "explain",
+        "first",
+        "give",
+        "how",
+        "in",
+        "is",
+        "it",
+        "me",
+        "my",
+        "of",
+        "on",
+        "one",
+        "other",
+        "please",
+        "read",
+        "say",
+        "says",
+        "second",
+        "show",
+        "so",
+        "tell",
+        "that",
+        "the",
+        "then",
+        "these",
+        "this",
+        "what",
+        "whats",
+        "us",
+        "you",
+    )
+)
+_DOC_WORD = re.compile(rf"{_DOC}$")
+
+
 def is_overview(question: str) -> bool:
-    return bool(_OVERVIEW.search(question))
+    if _OVERVIEW.search(question):
+        return True
+    words = re.findall(r"[a-z]+", question.lower())
+    docs = [w for w in words if _DOC_WORD.match(w)]
+    return bool(docs) and all(w in _FILLER or _DOC_WORD.match(w) for w in words)
 
 
 def inventory(files: Sequence[tuple[str, int]]) -> str:

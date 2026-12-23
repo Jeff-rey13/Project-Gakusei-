@@ -13,6 +13,8 @@ export function useNotebook() {
   const [pending, setPending] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Upload problems show beside the file list, not in the chat.
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const attempt = useCallback(async (work: () => Promise<void>) => {
     setError(null);
@@ -34,19 +36,23 @@ export function useNotebook() {
       .catch(() => setError("Couldn't reach the server."));
   }, []);
 
-  const upload = (list: FileList | File[]) =>
-    attempt(async () => {
-      setUploading(true);
-      try {
-        for (const file of Array.from(list)) {
+  const upload = async (list: FileList | File[]) => {
+    setUploading(true);
+    setUploadError(null);
+    try {
+      for (const file of Array.from(list)) {
+        try {
           const added = await api.upload(file);
           setFiles((prev) => [...prev, added]);
           setSelected((prev) => new Set(prev).add(added.id));
+        } catch (e) {
+          setUploadError(`${file.name}: ${e instanceof Error ? e.message : "upload failed."}`);
         }
-      } finally {
-        setUploading(false);
       }
-    });
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const remove = (id: string) =>
     attempt(async () => {
@@ -88,7 +94,7 @@ export function useNotebook() {
 
   const selectAll = (on: boolean) => setSelected(new Set(on ? files.map((f) => f.id) : []));
 
-  return { files, selected, turns, pending, uploading, error, upload, remove, removeAll, ask, toggle, selectAll };
+  return { files, selected, turns, pending, uploading, error, uploadError, upload, remove, removeAll, ask, toggle, selectAll };
 }
 
 export type Notebook = ReturnType<typeof useNotebook>;

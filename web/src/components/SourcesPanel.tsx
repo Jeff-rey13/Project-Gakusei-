@@ -7,7 +7,7 @@ import { FileList } from "./FileList";
 import { Panel } from "./Panel";
 
 export function SourcesPanel({ notebook, className }: { notebook: Notebook; className: string }) {
-  const { files, selected, uploading, upload, remove, removeAll, toggle, selectAll } = notebook;
+  const { files, selected, uploading, uploadError, upload, remove, removeAll, toggle, selectAll } = notebook;
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const allOn = files.length > 0 && selected.size === files.length;
@@ -64,6 +64,12 @@ export function SourcesPanel({ notebook, className }: { notebook: Notebook; clas
             onChange={(e) => take(e.target.files)}
           />
         </label>
+
+        {uploadError && (
+          <p role="alert" className="rounded-2xl border border-red-200/70 bg-red-50/80 px-3 py-2 text-xs text-red-800">
+            {uploadError}
+          </p>
+        )}
 
         {files.length > 1 && (
           <label className="flex items-center gap-2 px-3 text-xs text-slate-600">
