@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="web/public/gakusei-owl.svg" alt="Gakusei, an owl in a school uniform holding a book" width="160">
+  <img src="web/public/gakusei-owl.png" alt="Gakusei, an owl in a mortarboard and school uniform, holding a book and giving a thumbs up" width="160">
 </p>
 
 <h1 align="center">Gakusei</h1>

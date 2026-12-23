@@ -10,7 +10,7 @@ const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono"
 export const metadata: Metadata = {
   title: "Gakusei",
   description: "Ask your documents. Get answers that cite the exact page and quote.",
-  icons: { icon: "/gakusei-owl.svg" },
+  icons: { icon: "/gakusei-owl-head.png", apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

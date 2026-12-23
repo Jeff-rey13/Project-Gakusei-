@@ -40,7 +40,7 @@ export function App() {
       <Backdrop />
       <div className="relative z-10 flex h-dvh flex-col">
         <header className="flex items-center gap-3 px-4 py-3">
-          <Image src="/gakusei-owl.svg" alt="Gakusei owl mascot" width={40} height={40} priority className="rounded-xl" />
+          <Image src="/gakusei-owl-head.png" alt="Gakusei owl mascot" width={40} height={40} priority />
           <div className="min-w-0">
             <h1 translate="no" className="text-lg leading-tight font-semibold tracking-tight">Gakusei</h1>
             <p className="hidden text-xs text-muted sm:block">Answers from your documents, with the page and quote.</p>

@@ -18,7 +18,7 @@ type Props = { notebook: Notebook; onOpenCitation: (c: Citation) => void; classN
 function Owl() {
   return (
     <Image
-      src="/gakusei-owl.svg"
+      src="/gakusei-owl-head.png"
       alt=""
       width={32}
       height={32}
@@ -62,7 +62,7 @@ export function ChatPanel({ notebook, onOpenCitation, className }: Props) {
       <div ref={thread} className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5">
         {!turns.length && !pending && (
           <div className="mx-auto flex max-w-md flex-col items-center gap-3 pt-6 text-center">
-            <Image src="/gakusei-owl.svg" alt="Gakusei owl mascot" width={88} height={88} priority className="rounded-3xl" />
+            <Image src="/gakusei-owl.png" alt="Gakusei owl mascot" width={96} height={144} priority className="drop-shadow-lg" />
             <h3 className="text-xl font-semibold tracking-tight text-balance text-ink">
               {files.length ? "What would you like to know?" : "Add a source to get started"}
             </h3>
