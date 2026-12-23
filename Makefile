@@ -27,6 +27,7 @@ data:
 ## Full benchmark; writes results/*.csv
 bench:
 	uv run python -m bench
+	uv run python -m bench.report
 
 lint:
 	uv run ruff check .

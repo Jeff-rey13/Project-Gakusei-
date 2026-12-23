@@ -15,12 +15,12 @@ from tests.engine.fakes import BagOfWords
 
 
 class KeywordScorer:
-    """Scores a passage by how many query words it contains, minus one, so a passage
+    """Scores a passage by how many query words it contains, minus a half, so a passage
     sharing no words with the question falls under the not-found threshold."""
 
     def score(self, query: str, passages: list[str]) -> list[float]:
         words = set(query.lower().split())
-        return [len(words & set(p.lower().split())) - 1.0 for p in passages]
+        return [len(words & set(p.lower().split())) - 0.5 for p in passages]
 
 
 @dataclass
