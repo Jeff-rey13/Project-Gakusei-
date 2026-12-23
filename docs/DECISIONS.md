@@ -25,3 +25,11 @@ Chosen: MIT. Alternative: Apache-2.0 or GPL. MIT is the shortest permissive lice
 ## 6. pip-audit skips the project itself
 
 Chosen: `pip-audit --skip-editable`. Alternative: auditing an exported requirements file. uv installs this project in editable mode, and pip-audit fails when it can't find `gakusei` on PyPI; skipping only editable installs keeps every real dependency audited with one short command.
+
+## 7. File type from magic bytes, loaders take bytes
+
+Chosen: `sniff()` reads the first bytes (`%PDF-`, a ZIP with `word/document.xml`, or NUL-free UTF-8) and ignores the file name; loaders take `bytes`, not paths. Alternative: trust the extension or the browser's MIME type. Both are set by the uploader, so a renamed `.exe` would get through. Taking bytes means the API never writes an upload to disk under a user-chosen name before it's checked.
+
+## 8. DOCX page numbers from stored page breaks
+
+Chosen: walk the DOCX XML in reading order and start a new page at explicit page breaks and Word's `lastRenderedPageBreak` markers. Alternative: convert to PDF with LibreOffice to get exact pages, or report everything as page 1. Conversion adds a 500 MB dependency and a slow subprocess; page 1 for everything makes citations useless. The stored markers match what the author last saw in Word, and when a file has none we honestly fall back to one page.
