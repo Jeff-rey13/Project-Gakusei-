@@ -41,3 +41,7 @@ Chosen: pdfplumber's line-based table finder, each table rendered as Markdown, a
 ## 10. Chunks never cross pages and are sliced from the original text
 
 Chosen: 200-word windows with 40 words of overlap, restarted on every page, cut out of the page string by character offsets. Alternative: one continuous stream across pages, or re-joining split words with single spaces. A chunk spanning two pages can't be cited to one page, and re-joined text differs from the source in whitespace, which would make the word-for-word quote check fail for reasons that have nothing to do with the model. The cost is a few short chunks at page ends, which retrieval handles fine.
+
+## 11. Datasets pinned by SHA-256, samples drawn in code with seed 42
+
+Chosen: `make data` downloads from the original URLs and refuses any file whose hash differs; question samples come from `random.Random(42)` at run time. Alternative: commit the datasets, or commit lists of sampled ids. Committing data bloats the repo and redistributes it; the hash check gives the same guarantee (identical inputs everywhere) and fails loudly if upstream ever changes. The whole dev set of paragraphs stays in the corpus, so retrieval has to find the gold paragraph among ~2,000, not among 500.
