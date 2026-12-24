@@ -274,10 +274,11 @@ def create_app(services: Services | None = None) -> FastAPI:
             result: Answer = s.answers[key]
             by_id = {c.id: c for c in passages}
             citations = [_citation(s, by_id[c.chunk_id], c.quote) for c in result.citations]
+            listed = sorted(citations, key=lambda c: c.number)
             return AskOut(
                 status=result.status,
                 text=_renumber(result.text, citations),
-                citations=citations,
+                citations=listed,
                 working=working,
                 used_method=method,
                 cached=cached,

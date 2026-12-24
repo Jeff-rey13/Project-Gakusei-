@@ -103,6 +103,7 @@ def parse_reply(raw: str, passages: Sequence[Passage]) -> Answer:
 
     citations: list[Citation] = []
     renumber: dict[int, int] = {}  # passage number -> position in citations
+    by_quote: dict[str, int] = {}  # overlapping chunks can hold the same sentence; cite it once
     dropped = 0
     for item in cited if isinstance(cited, list) else []:
         n, quote = _citation_fields(item)
@@ -113,15 +114,21 @@ def parse_reply(raw: str, passages: Sequence[Passage]) -> Answer:
         ):
             dropped += 1
         elif n not in renumber:  # one quote per passage is enough
-            renumber[n] = len(citations) + 1
-            citations.append(Citation(passages[n - 1].id, quote.strip()))
+            key = _normalize(quote).lower()
+            if key not in by_quote:
+                by_quote[key] = len(citations) + 1
+                citations.append(Citation(passages[n - 1].id, quote.strip()))
+            renumber[n] = by_quote[key]
 
-    # Point markers at verified citations; markers for dropped ones vanish with their space.
+    # Point markers at verified citations, splitting groups like [3, 4] into [3][4];
+    # markers for dropped ones vanish with their space.
     def remap(m: re.Match[str]) -> str:
-        new = renumber.get(int(m[2]))
-        return f"{m[1]}[{new}]" if new else ""
+        found = (renumber.get(int(n)) for n in m[2].split(","))
+        new = list(dict.fromkeys(n for n in found if n))
+        return m[1] + "".join(f"[{n}]" for n in new) if new else ""
 
-    text = re.sub(r"(\s*)\[(\d+)\]", remap, text).strip()
+    text = re.sub(r"(\s*)\[(\d+(?:\s*,\s*\d+)*)\]", remap, text).strip()
+    text = re.sub(r"(\[\d+\])(?:\s*\1)+", r"\1", text)  # two passages merged into one quote
     status: Status = "answered" if citations else "unverified"
     short = short.strip() if isinstance(short, str) else ""
     return Answer(text, tuple(citations), status, dropped, short or text)

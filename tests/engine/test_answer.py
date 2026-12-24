@@ -55,6 +55,31 @@ def test_verified_citations_are_kept_and_renumbered() -> None:
     assert result.citations[0].chunk_id == "c2"
 
 
+def test_grouped_markers_are_split_and_renumbered() -> None:
+    result = parse_reply(
+        reply(
+            "Open on weekdays, ten books each [1, 2].",
+            (1, "opens at 9 a.m. on weekdays"),
+            (2, "borrow up to ten books"),
+        ),
+        PASSAGES,
+    )
+    assert result.text == "Open on weekdays, ten books each [1][2]."
+
+
+def test_the_same_quote_from_overlapping_chunks_is_cited_once() -> None:
+    overlap = [
+        P("c1", "Members may borrow up to ten books."),
+        P("c2", "borrow up to ten books at a time"),
+    ]
+    result = parse_reply(
+        reply("Ten books [1] [2].", (1, "borrow up to ten books"), (2, "borrow up to ten books")),
+        overlap,
+    )
+    assert len(result.citations) == 1
+    assert result.text == "Ten books [1]."
+
+
 def test_bad_quotes_are_dropped_and_the_answer_flagged() -> None:
     result = parse_reply(reply("It opens at nine [1].", (1, "opens at nine every day")), PASSAGES)
     assert result.status == "unverified"
