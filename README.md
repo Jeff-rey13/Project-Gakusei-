@@ -6,7 +6,28 @@
 
 <p align="center">Ask your documents. Every answer cites the page and the exact quote, or says it couldn't find one.</p>
 
-<p align="center"><a href="#two-ways-to-use-it"><strong>Try it online</strong></a> · <a href="#run-it-privately-on-your-own-computer"><strong>Run it privately</strong></a></p>
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence"></a>
+  <img src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/self--hosted-Ollama-white" alt="Runs locally with Ollama">
+</p>
+
+<p align="center">
+  <a href="https://project-gakusei.vercel.app"><strong>See the live demo</strong></a> ·
+  <a href="#run-it-privately-on-your-own-computer"><strong>Run the full version</strong></a> ·
+  <a href="#results"><strong>Benchmark results</strong></a> ·
+  <a href="#how-it-works"><strong>How it works</strong></a>
+</p>
+
+> [!IMPORTANT]
+> **The live demo is a preview, not the full experience.** It runs on a free server with
+> **0.1 of a CPU and 512 MB of memory**, which is very little for AI models. It's there so you can
+> see what Gakusei looks like and try it on a small file. Expect the first visit to take up to a
+> minute while the server wakes up, reading a file to take a minute or more, and large files to
+> fail. **To use the whole project at full speed, [run it on your own computer](#run-it-privately-on-your-own-computer).**
+> It's one command, and your files never leave your machine.
 
 ---
 
@@ -22,6 +43,15 @@ What makes it different from a typical "chat with your PDF" demo:
 - **Honest "not found".** A calibrated score threshold skips the model entirely when no passage is relevant.
 - **Code finds facts; the model writes words.** Counting questions, document diffs, scores and page numbers are computed in Python.
 
+And in the app itself:
+
+- **Click a citation to see the page.** The original PDF page opens with the quoted words highlighted.
+- **Show working.** Under each answer, see the passages each of the four search methods found and which one was used.
+- **Follow-up questions.** Ask "what about the gym?" and it knows what you were talking about.
+- **Compare two files.** A real text diff runs first; the model only explains the differences the diff found.
+- **Copy with sources.** Copy an answer as Markdown with its citations intact.
+- **Upload warnings.** Scanned pages with no text layer are flagged instead of silently ignored.
+
 ## Why I built this
 
 I started using Google's NotebookLM for my own notes and got a bit hooked. You drop in a few files, ask something, and the answer comes back with little numbered citations that take you straight to the source. It felt like magic, which honestly annoyed me, because I had no idea how it worked.
@@ -32,18 +62,27 @@ What surprised me is how little of the work is the model. Finding the right para
 
 It's also why there's a benchmark here at all. I wanted to know, with numbers, whether the fancier retrieval methods actually beat plain keyword search instead of assuming they do. Mostly they do. The results are below, the unflattering ones included.
 
+### Why I put it online
+
+I could have stopped at "it works on my laptop". Plenty of projects do. But real software has to live on someone else's computer, and I'd never taken anything all the way there. So I decided to learn it properly: a Docker image, a backend on Render, a frontend on Vercel, cookies, proxies, security headers, the lot.
+
+It humbled me fast. The first real upload crashed the server. The logs said it had run out of memory, so I measured instead of guessing. Running the embedding model 32 chunks at a time needed about 630 MB, on a server that only has 512. Running it four at a time brought the peak to about 400 MB, with identical results. Then the next wall: the free server gets a tenth of a CPU, and the AI models need far more than that to feel quick. No amount of clever code fixes that, so I wrote it down honestly instead of hiding it. The demo shows what the app looks like; the full version runs on your own machine.
+
+None of that was in the tutorials I'd read, and it's the part of the project I learned the most from. I now know how to ship an app, read its logs when it falls over, and find the real cause.
+
 ## Two ways to use it
 
-| | **Try it online** | **Run it on your own computer** |
+| | **Live demo** (preview) | **Your own computer** (full version) |
 |---|---|---|
-| Best for | A quick look with non-sensitive files | Confidential documents, offline use |
+| Best for | Seeing how it looks, trying a small file | Real use, big files, confidential documents |
+| Speed | Slow: a free server with 0.1 CPU and 512 MB | As fast as your machine |
 | Answer model | `qwen/qwen3.8-27b` on [Groq](https://groq.com) | `qwen3:4b` through [Ollama](https://ollama.com), on your machine |
 | What you need | A browser | [Docker](https://docs.docker.com/get-docker/), about 6 GB of disk and 8 GB of RAM |
 | API key | None (the demo's key stays on its server) | None |
 | Where your files go | The demo server's memory, deleted after 24 hours; matching passages are sent to Groq | Nowhere: everything stays on your computer |
-| Limits | 20 questions an hour, 5 files of up to 10&nbsp;MB | Your hardware's |
+| Limits | 20 questions an hour, 5 files of up to 10&nbsp;MB, and big files may time out | Your hardware's |
 
-**Online:** the live demo arrives with v0.1.0. Don't upload confidential or personal data there.
+**Live demo:** [project-gakusei.vercel.app](https://project-gakusei.vercel.app). The server sleeps when nobody is using it, so the first request can take up to a minute. Don't upload confidential or personal data there.
 
 **On your computer:** see [Run it privately on your own computer](#run-it-privately-on-your-own-computer). It's one command, and if you'd rather use a faster hosted model you can plug in your own free Groq key.
 
@@ -74,9 +113,41 @@ The answer scores in [Results](#results) were measured with the local `qwen3:4b`
 | Hybrid (RRF) | 56.6% | **79.3%** | **84.7%** | **0.686** | 28.6 |
 | Hybrid + re-ranker | 56.1% | 76.8% | 83.9% | 0.670 | 1077.8 |
 
+### Answers (SQuAD v1.1, 500 questions, top 5 passages)
+
+| Method | Exact match | Token F1 | Answered | Quotes verified |
+|---|---|---|---|---|
+| BM25 | 33.6% | 56.3% | 99.4% | 94.6% |
+| Embeddings | 34.4% | 57.4% | 99.8% | 93.6% |
+| Hybrid (RRF) | 35.6% | 58.8% | 100.0% | 94.4% |
+| Hybrid + re-ranker | **38.4%** | **61.8%** | 99.8% | 96.4% |
+| _ceiling (gold paragraph)_ | 43.4% | 67.0% | 99.4% | 96.0% |
+| _floor (no retrieval)_ | 5.4% | 12.8% | 79.2% | n/a |
+
+_Answered_ is the share of questions the app answered rather than declining; _quotes verified_ is the share of those answers whose quote was found word for word.
+
 ### Saying "not found"
 
-The threshold (0.05, a cross-encoder score) was calibrated on held-out questions: it lets through 90.0% of answerable ones and stops 18.0% of unanswerable ones before the model is called.
+SQuAD v2 unanswerable questions (200): lower is better.
+
+| Setting | Wrongly answered |
+|---|---|
+| model only | 99.5% |
+| threshold gate + model | 99.0% |
+
+The threshold (-7.72, a cross-encoder score) was calibrated on held-out questions: it lets through 99.5% of answerable ones and stops 1.5% of unanswerable ones before the model is called.
+
+### Ablations (hybrid + re-ranker, first 50 questions of the sample)
+
+| Varied | Chunking | k | Exact match | Token F1 |
+|---|---|---|---|---|
+| baseline | 200w | 5 | 48.0% | 66.8% |
+| chunk size | paragraph | 5 | 46.0% | 65.8% |
+| chunk size | 100w | 5 | 38.0% | 61.5% |
+| k | 200w | 1 | 36.0% | 59.5% |
+| k | 200w | 3 | 38.0% | 59.2% |
+
+**Consistency:** 50 questions asked 3 times at temperature 0 gave identical answers 78.0% of the time.
 
 Hardware and library versions: [results/README.md](results/README.md).
 <!-- results:end -->
@@ -120,7 +191,10 @@ Every design choice, with the alternative and the reason, is in [docs/DECISIONS.
 
 - **The re-ranker is the biggest single win on general questions, and no win on scientific claims.** It was trained on web search queries (MS MARCO); SciFact's claims use specialised wording it hasn't seen, so hybrid fusion does as well or better there.
 - **Embeddings alone lose to BM25 on SQuAD.** SQuAD questions were written by people looking at the paragraph, so they share many exact words with it. Fusion recovers the cases where meaning matters.
-- **SQuAD v2's unanswerable questions are hard to catch by score alone.** They were written to sit next to a real paragraph about the same topic, so the re-ranker rates them highly. A threshold tuned to catch most of them also turned away many real questions, so we chose the highest one that still lets 90% of answerable questions through and let the model's own refusal do the rest.
+- **The "not found" gate stops off-topic questions, not trick ones.** SQuAD v2's unanswerable questions were written to sit right next to a real paragraph on the same topic, so the re-ranker rates them highly and almost all of them get past the gate (see the table above). A gate strict enough to catch them also turned away ordinary questions people really ask, like "how much did it cost?". So the gate is set to let nearly every real question through and only stop questions that have nothing to do with your files. Catching the trick questions is left to the model's own refusal, and the table shows it rarely manages it. That's the weakest result here, and I'd rather say so.
+- **Benchmark wording isn't how people talk.** SQuAD questions reuse the paragraph's words, so every score looks great on them. Real questions are paraphrased and score much lower. My first gate was tuned on SQuAD and refused normal questions in the app. The gate is now calibrated on held-out questions, never the ones the benchmark scores.
+- **Small servers change the engineering.** On a 512 MB server, attention memory (batch size times tokens squared) decides how many chunks the model can read at once. Batches of 4 fit; batches of 32 crashed. The results are the same; only the speed changes.
+- **Follow-up questions need the conversation.** "What kind of regret?" can't be searched on its own. The app rewrites follow-ups into standalone questions using the last few turns, then searches with both versions.
 - **Temperature 0 isn't perfectly deterministic** on a local model serving parallel requests; the consistency row above measures how often answers repeat exactly.
 - A hand-sorted breakdown of 50 wrong answers is in [results/failures.md](results/failures.md).
 
@@ -131,7 +205,9 @@ Every design choice, with the alternative and the reason, is in [docs/DECISIONS.
 - Tables are found only when they have ruled lines; borderless tables stay as plain text.
 - DOCX page numbers follow the page breaks Word saved, which can drift from what you see if the file was edited elsewhere.
 - Questions that need the whole document are answered only for counting a specific term; others get an honest "needs the whole document" reply.
-- The public demo keeps files in memory on one server, for at most 24 hours, with low rate limits. Don't upload confidential or personal data; run it locally instead.
+- Answers come only from the text inside your files. An author's name that appears only in the file name, not in the document, isn't found.
+- Trick questions that sit right next to a real answer (SQuAD v2 style) usually get answered when they shouldn't be; see [What we learned](#what-we-learned).
+- The live demo runs on a free server with 0.1 CPU and 512 MB. It's slow, it sleeps when idle, and large files can time out. It keeps files in memory for at most 24 hours, with low rate limits. Don't upload confidential or personal data; run it locally instead.
 
 ## Security
 
@@ -155,7 +231,7 @@ The threat model and defences are in [SECURITY.md](SECURITY.md#threat-model). Au
 Nothing leaves your machine: the answer model runs locally through Ollama.
 
 ```sh
-git clone <this repo> gakusei && cd gakusei
+git clone https://github.com/Jeff-rey13/Project-Gakusei-.git gakusei && cd gakusei
 docker compose up        # first run downloads the 2.5 GB answer model
 # open http://localhost:3000
 ```

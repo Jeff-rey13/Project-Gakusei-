@@ -133,3 +133,7 @@ Chosen: the web app sends the last three turns with each question; a versioned p
 ## 33. ONNX runs four items at a time
 
 Chosen: the deployed models embed and re-rank four texts per call. Alternative: batches of 32, which is faster. Why: attention memory grows with batch size times tokens squared; on a 51-chunk book, batch 32 peaked at 630 MB and Render killed the process on the first real upload, while batch 4 peaked at 407 MB. It costs about a second per book and a quarter of a second per question, and the vectors and scores are the same.
+
+## 34. The live demo is a preview; the full version runs locally
+
+Chosen: keep the API on Render's free tier and say plainly in the README and in the app's error messages that the demo is slow, with `docker compose up` as the way to use the whole project. Alternative: pay for a Hugging Face Space with 2 vCPU and 16 GB, or cut the embedding model and re-ranker from the hosted version. Why: the free tier has 0.1 CPU, and on one core reading a short book takes about 17 seconds and a question about 6, so the demo can't be fast; cutting models would make the live app weaker than the benchmarked one, and the project's own rule is no card on any provider.

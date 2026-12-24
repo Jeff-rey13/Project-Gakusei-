@@ -26,6 +26,14 @@ First public release.
 - Benchmark on SQuAD v1.1, SQuAD v2 (unanswerable) and BEIR SciFact with results written to `results/` by `make bench`.
 - Security: random 128-bit session cookies, magic-byte file checks, size and page limits, sandboxed parsing with a timeout, rate limits, strict CSP, 24-hour retention, and an attack test suite.
 - `docker compose up` runs everything locally with Ollama, for private documents.
+- Follow-up questions rewritten into standalone ones from the last three turns.
+- Summary, author and title questions answered from each file's opening passages.
+- Live demo at https://project-gakusei.vercel.app (frontend on Vercel, API on Render's free tier).
 
-[Unreleased]: https://github.com/OWNER/gakusei/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/OWNER/gakusei/releases/tag/v0.1.0
+### Fixed
+
+- The API ran out of memory on Render's 512 MB tier; models now run four items at a time with one thread.
+- Grouped citation markers like [3, 4] are split, a quote repeated by overlapping chunks is cited once, and the citation list is sorted.
+
+[Unreleased]: https://github.com/Jeff-rey13/Project-Gakusei-/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Jeff-rey13/Project-Gakusei-/releases/tag/v0.1.0
