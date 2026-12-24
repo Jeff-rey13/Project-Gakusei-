@@ -15,19 +15,17 @@
 </p>
 
 <p align="center">
-  <a href="https://project-gakusei.vercel.app"><strong>See the live demo</strong></a> ·
+  <strong>Live demo: under maintenance</strong> ·
   <a href="#run-it-privately-on-your-own-computer"><strong>Run the full version</strong></a> ·
   <a href="#results"><strong>Benchmark results</strong></a> ·
   <a href="#how-it-works"><strong>How it works</strong></a>
 </p>
 
 > [!IMPORTANT]
-> **The live demo is a preview, not the full experience.** It runs on a free server with
-> **0.1 of a CPU and 512 MB of memory**, which is very little for AI models. It's there so you can
-> see what Gakusei looks like and try it on a small file. Expect the first visit to take up to a
-> minute while the server wakes up, reading a file to take a minute or more, and large files to
-> fail. **To use the whole project at full speed, [run it on your own computer](#run-it-privately-on-your-own-computer).**
-> It's one command, and your files never leave your machine.
+> **The live demo is currently under maintenance.** Even when it's up, it's only a preview: it
+> runs on a free server with **0.1 of a CPU and 512 MB of memory**, which is very little for AI
+> models. **For the full experience, [run it on your own computer](#run-it-privately-on-your-own-computer).**
+> It's one command, it runs at your machine's full speed, and your files never leave your laptop.
 
 ---
 
@@ -81,7 +79,7 @@ None of that was in the tutorials I'd read, and it's the part of the project I l
 | Where your files go | The demo server's memory, deleted after 24 hours; matching passages are sent to Groq | Nowhere: everything stays on your computer |
 | Limits | 20 questions an hour, 5 files of up to 10&nbsp;MB, and big files may time out | Your hardware's |
 
-**Live demo:** [project-gakusei.vercel.app](https://project-gakusei.vercel.app). The server sleeps when nobody is using it, so the first request can take up to a minute. Don't upload confidential or personal data there.
+**Live demo:** under maintenance for now. When it's back at [project-gakusei.vercel.app](https://project-gakusei.vercel.app), expect the first request to take up to a minute while the server wakes up, and don't upload confidential or personal data there.
 
 **On your computer:** see [Run it privately on your own computer](#run-it-privately-on-your-own-computer). It's one command, and if you'd rather use a faster hosted model you can plug in your own free Groq key.
 
