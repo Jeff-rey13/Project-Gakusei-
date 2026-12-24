@@ -43,6 +43,9 @@ class _OnnxModel:
         options = ort.SessionOptions()
         # The arena keeps every peak allocation; on a 512 MB box we'd rather give it back.
         options.enable_cpu_mem_arena = False
+        # ONNX Runtime sizes its pool from the host's cores, not the container's CPU
+        # share; on a 0.1 CPU host dozens of threads only fight. 0 lets it decide.
+        options.intra_op_num_threads = int(os.environ.get("ONNX_THREADS", "0"))
         self._session = ort.InferenceSession(
             hf_hub_download(repo, "onnx/model.onnx"), options, providers=["CPUExecutionProvider"]
         )

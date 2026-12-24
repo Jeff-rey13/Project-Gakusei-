@@ -29,6 +29,8 @@ services:
       GROQ_MODEL: ${GROQ_MODEL:-}
       OLLAMA_HOST: http://ollama:11434
       OLLAMA_MODEL: qwen3:4b
+      # Your machine isn't a 0.1 CPU host: use every core.
+      ONNX_THREADS: 0
     depends_on:
       ollama-pull:
         condition: service_completed_successfully

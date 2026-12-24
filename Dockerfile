@@ -3,7 +3,10 @@ FROM python:3.12-slim
 
 COPY --from=ghcr.io/astral-sh/uv:0.12.5 /uv /usr/local/bin/uv
 # ONNX Runtime instead of PyTorch keeps the API under 512 MB (see models.py).
+# One model thread and two malloc arenas suit a free 0.1 CPU host; compose raises them.
 ENV MODEL_BACKEND=onnx \
+    ONNX_THREADS=1 \
+    MALLOC_ARENA_MAX=2 \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_NO_SYNC=1 \
