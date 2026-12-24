@@ -25,6 +25,12 @@
 > It's one command (`docker compose up`), it runs at your machine's full speed, and your files
 > never leave your laptop.
 
+<p align="center">
+  <img src="docs/images/answer-with-citations.png" alt="Gakusei answering questions about an uploaded file: a summary and a follow-up, each with numbered citations showing the file, page and exact quote, and the viewer showing the quote that was checked" width="900">
+  <br>
+  <em>Every answer cites the file, page and exact quote, and follow-up questions keep the context.</em>
+</p>
+
 ---
 
 Upload PDF, DOCX or TXT files and ask questions in plain English. Gakusei finds the
@@ -47,6 +53,12 @@ And in the app itself:
 - **Compare two files.** A real text diff runs first; the model only explains the differences the diff found.
 - **Copy with sources.** Copy an answer as Markdown with its citations intact.
 - **Upload warnings.** Scanned pages with no text layer are flagged instead of silently ignored.
+
+<p align="center">
+  <img src="docs/images/welcome.png" alt="Gakusei's start screen with three panels: Sources for uploading files, Chat with the owl mascot, and a Viewer for cited pages" width="720">
+  <br>
+  <em>Three panels: your sources, the chat, and a viewer for the cited page.</em>
+</p>
 
 ## Why I built this
 
