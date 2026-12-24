@@ -15,17 +15,15 @@
 </p>
 
 <p align="center">
-  <strong>Live demo: under maintenance</strong> ·
-  <a href="#run-it-privately-on-your-own-computer"><strong>Run the full version</strong></a> ·
+  <a href="#run-it-privately-on-your-own-computer"><strong>Run it on your computer</strong></a> ·
   <a href="#results"><strong>Benchmark results</strong></a> ·
   <a href="#how-it-works"><strong>How it works</strong></a>
 </p>
 
-> [!IMPORTANT]
-> **The live demo is currently under maintenance.** Even when it's up, it's only a preview: it
-> runs on a free server with **0.1 of a CPU and 512 MB of memory**, which is very little for AI
-> models. **For the full experience, [run it on your own computer](#run-it-privately-on-your-own-computer).**
-> It's one command, it runs at your machine's full speed, and your files never leave your laptop.
+> [!TIP]
+> **[Run it on your own computer](#run-it-privately-on-your-own-computer) for the full experience.**
+> It's one command (`docker compose up`), it runs at your machine's full speed, and your files
+> never leave your laptop.
 
 ---
 

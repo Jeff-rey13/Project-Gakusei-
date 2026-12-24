@@ -1,6 +1,6 @@
 # Third-party models, datasets and software
 
-Gakusei's own code is MIT licensed (see [LICENSE](LICENSE)). It uses the models,
+Gakusei's own code is a personal project with all rights reserved (see [LICENSE](LICENSE)). It uses the models,
 datasets and libraries below, each under its own licence. Nothing in this table is
 committed to the repository: models download on first use or are baked into the
 Docker image, and datasets are fetched by `make data`.
