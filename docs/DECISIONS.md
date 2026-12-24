@@ -141,3 +141,7 @@ Chosen: keep the API on Render's free tier and say plainly in the README and in 
 ## 35. Paired bootstrap intervals before calling a method better
 
 Chosen: every method-versus-method gap in the README comes with a 95% paired-bootstrap interval over the same questions, and a gap is called real only when the interval excludes zero. Alternative: compare averages, or run a significance test per pair. Why: several averages differ by a point or two, and on 300 to 500 questions that can be noise; resampling questions in pairs needs no assumptions about the score distribution and shows the size of the gap, not just a yes or no. It changed one conclusion: on SQuAD, hybrid fusion is not measurably better than BM25.
+
+## 36. A personal project, not open source
+
+Chosen: all rights reserved; anyone may read the code and run it locally to try it, but not copy or reuse it without permission. This replaces the MIT licence from decision 5. Alternative: keep MIT and only decline pull requests. Why: this is my own portfolio project and I want to keep control of how it's used; reading and running it is enough for anyone evaluating it.
