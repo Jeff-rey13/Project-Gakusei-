@@ -4,7 +4,7 @@
 
 <h1 align="center">Gakusei</h1>
 
-<p align="center">Ask your documents. Every answer cites the page and the exact quote, or says it couldn't find one.</p>
+<p align="center">Ask your documents. Every answer cites the page and the exact quote.</p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence"></a>
