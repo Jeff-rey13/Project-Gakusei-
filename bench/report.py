@@ -172,6 +172,61 @@ def ablations_section(rows: list[Row], consistency: list[Row] | None) -> str:
     return "\n".join(parts)
 
 
+def _gap(metric: str, value: str) -> str:
+    """Recall, EM and F1 gaps in percentage points; MRR stays a score."""
+    v = float(value)
+    return f"{v:+.3f}" if metric.startswith("mrr") else f"{v * 100:+.1f} pt"
+
+
+def _versus(comparison: str) -> str:
+    better, base = comparison.split(" - ")
+    return f"{METHOD_NAMES[better]} vs {METHOD_NAMES[base]}"
+
+
+def evidence_section(rows: list[Row]) -> str:
+    gaps = [r for r in rows if r["check"].startswith(("retrieval", "answers"))]
+    body = [
+        [
+            f"{DATASET_NAMES[r['check'].split()[1]]} {r['check'].split()[0]}",
+            _versus(r["comparison"]),
+            r["metric"],
+            _gap(r["metric"], r["value"]),
+            f"{_gap(r['metric'], r['ci_low'])} to {_gap(r['metric'], r['ci_high'])}",
+            "yes" if float(r["ci_low"]) > 0 or float(r["ci_high"]) < 0 else "no",
+        ]
+        for r in gaps
+    ]
+    parts = [
+        "### Are the differences real?",
+        "",
+        "Gaps between methods on the same questions, with 95% paired-bootstrap intervals. "
+        "A gap counts as real only when the whole interval sits on one side of zero.",
+        "",
+        table(["Benchmark", "Comparison", "Metric", "Gap", "95% interval", "Real?"], body),
+        "",
+    ]
+    by_check = {(r["check"], r["comparison"]): r for r in rows}
+    if off := by_check.get(("not found", "question vs other articles")):
+        parts += [
+            f"**Off-topic questions:** each of {off['n']} SQuAD questions was searched against "
+            "every paragraph except its own article. The gate refused "
+            f"{pct(off['value'])} of them (95% interval {pct(off['ci_low'])} to "
+            f"{pct(off['ci_high'])}); the rest went on to the model.",
+            "",
+        ]
+    ok = by_check.get(("quote check", "quotes verified"))
+    bad = by_check.get(("quote check", "quotes failed"))
+    if ok and bad:
+        parts += [
+            f"**Quote check:** answers whose quote was verified scored token F1 "
+            f"{pct(ok['value'])} ({ok['n']} answers); answers whose quote failed scored "
+            f"{pct(bad['value'])} ({bad['n']} answers, 95% interval {pct(bad['ci_low'])} to "
+            f"{pct(bad['ci_high'])}).",
+            "",
+        ]
+    return "\n".join(parts)
+
+
 def render() -> str:
     sections = []
     if retrieval := read("retrieval.csv"):
@@ -183,6 +238,8 @@ def render() -> str:
         sections.append(honesty_section(unanswerable, threshold))
     if ablations := read("ablations.csv"):
         sections.append(ablations_section(ablations, read("consistency.csv")))
+    if evidence := read("evidence.csv"):
+        sections.append(evidence_section(evidence))
     sections.append("Hardware and library versions: [results/README.md](results/README.md).")
     return "\n".join(sections)
 

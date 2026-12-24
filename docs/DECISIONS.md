@@ -137,3 +137,7 @@ Chosen: the deployed models embed and re-rank four texts per call. Alternative: 
 ## 34. The live demo is a preview; the full version runs locally
 
 Chosen: keep the API on Render's free tier and say plainly in the README and in the app's error messages that the demo is slow, with `docker compose up` as the way to use the whole project. Alternative: pay for a Hugging Face Space with 2 vCPU and 16 GB, or cut the embedding model and re-ranker from the hosted version. Why: the free tier has 0.1 CPU, and on one core reading a short book takes about 17 seconds and a question about 6, so the demo can't be fast; cutting models would make the live app weaker than the benchmarked one, and the project's own rule is no card on any provider.
+
+## 35. Paired bootstrap intervals before calling a method better
+
+Chosen: every method-versus-method gap in the README comes with a 95% paired-bootstrap interval over the same questions, and a gap is called real only when the interval excludes zero. Alternative: compare averages, or run a significance test per pair. Why: several averages differ by a point or two, and on 300 to 500 questions that can be noise; resampling questions in pairs needs no assumptions about the score distribution and shows the size of the gap, not just a yes or no. It changed one conclusion: on SQuAD, hybrid fusion is not measurably better than BM25.

@@ -78,7 +78,6 @@ None of that was in the tutorials I'd read, and it's the part of the project I l
 | Speed | Slow: a free server with 0.1 CPU and 512 MB | As fast as your machine |
 | Answer model | `qwen/qwen3.8-27b` on [Groq](https://groq.com) | `qwen3:4b` through [Ollama](https://ollama.com), on your machine |
 | What you need | A browser | [Docker](https://docs.docker.com/get-docker/), about 6 GB of disk and 8 GB of RAM |
-| API key | None (the demo's key stays on its server) | None |
 | Where your files go | The demo server's memory, deleted after 24 hours; matching passages are sent to Groq | Nowhere: everything stays on your computer |
 | Limits | 20 questions an hour, 5 files of up to 10&nbsp;MB, and big files may time out | Your hardware's |
 
@@ -149,6 +148,37 @@ The threshold (-7.72, a cross-encoder score) was calibrated on held-out question
 
 **Consistency:** 50 questions asked 3 times at temperature 0 gave identical answers 78.0% of the time.
 
+### Are the differences real?
+
+Gaps between methods on the same questions, with 95% paired-bootstrap intervals. A gap counts as real only when the whole interval sits on one side of zero.
+
+| Benchmark | Comparison | Metric | Gap | 95% interval | Real? |
+|---|---|---|---|---|---|
+| SQuAD v1.1 dev retrieval | Embeddings vs BM25 | recall@1 | -7.4 pt | -11.6 pt to -2.8 pt | yes |
+| SQuAD v1.1 dev retrieval | Embeddings vs BM25 | mrr@10 | -0.049 | -0.080 to -0.017 | yes |
+| SQuAD v1.1 dev retrieval | Hybrid (RRF) vs BM25 | recall@1 | +0.8 pt | -2.4 pt to +4.2 pt | no |
+| SQuAD v1.1 dev retrieval | Hybrid (RRF) vs BM25 | mrr@10 | +0.019 | -0.003 to +0.040 | no |
+| SQuAD v1.1 dev retrieval | Hybrid + re-ranker vs BM25 | recall@1 | +11.2 pt | +8.0 pt to +14.6 pt | yes |
+| SQuAD v1.1 dev retrieval | Hybrid + re-ranker vs BM25 | mrr@10 | +0.088 | +0.065 to +0.112 | yes |
+| SQuAD v1.1 dev retrieval | Hybrid + re-ranker vs Hybrid (RRF) | recall@1 | +10.4 pt | +7.2 pt to +13.6 pt | yes |
+| SQuAD v1.1 dev retrieval | Hybrid + re-ranker vs Hybrid (RRF) | mrr@10 | +0.069 | +0.048 to +0.090 | yes |
+| SQuAD v1.1 dev answers | Hybrid + re-ranker vs BM25 | f1 | +5.5 pt | +3.1 pt to +7.8 pt | yes |
+| SQuAD v1.1 dev answers | Hybrid + re-ranker vs BM25 | exact_match | +4.8 pt | +1.8 pt to +7.8 pt | yes |
+| SQuAD v1.1 dev answers | Hybrid + re-ranker vs Hybrid (RRF) | f1 | +3.0 pt | +0.7 pt to +5.2 pt | yes |
+| SQuAD v1.1 dev answers | Hybrid + re-ranker vs Hybrid (RRF) | exact_match | +2.8 pt | +0.0 pt to +5.4 pt | no |
+| BEIR SciFact retrieval | Embeddings vs BM25 | recall@1 | +3.6 pt | -0.8 pt to +8.0 pt | no |
+| BEIR SciFact retrieval | Embeddings vs BM25 | mrr@10 | +0.030 | -0.006 to +0.066 | no |
+| BEIR SciFact retrieval | Hybrid (RRF) vs BM25 | recall@1 | +2.1 pt | -1.3 pt to +5.5 pt | no |
+| BEIR SciFact retrieval | Hybrid (RRF) vs BM25 | mrr@10 | +0.031 | +0.007 to +0.055 | yes |
+| BEIR SciFact retrieval | Hybrid + re-ranker vs BM25 | recall@1 | +1.6 pt | -2.9 pt to +6.2 pt | no |
+| BEIR SciFact retrieval | Hybrid + re-ranker vs BM25 | mrr@10 | +0.015 | -0.017 to +0.050 | no |
+| BEIR SciFact retrieval | Hybrid + re-ranker vs Hybrid (RRF) | recall@1 | -0.5 pt | -4.5 pt to +3.9 pt | no |
+| BEIR SciFact retrieval | Hybrid + re-ranker vs Hybrid (RRF) | mrr@10 | -0.016 | -0.047 to +0.017 | no |
+
+**Off-topic questions:** each of 500 SQuAD questions was searched against every paragraph except its own article. The gate refused 47.6% of them (95% interval 43.0% to 52.0%); the rest went on to the model.
+
+**Quote check:** answers whose quote was verified scored token F1 62.4% (481 answers); answers whose quote failed scored 48.9% (18 answers, 95% interval 29.4% to 68.4%).
+
 Hardware and library versions: [results/README.md](results/README.md).
 <!-- results:end -->
 
@@ -190,8 +220,8 @@ Every design choice, with the alternative and the reason, is in [docs/DECISIONS.
 ## What we learned
 
 - **The re-ranker is the biggest single win on general questions, and no win on scientific claims.** It was trained on web search queries (MS MARCO); SciFact's claims use specialised wording it hasn't seen, so hybrid fusion does as well or better there.
-- **Embeddings alone lose to BM25 on SQuAD.** SQuAD questions were written by people looking at the paragraph, so they share many exact words with it. Fusion recovers the cases where meaning matters.
-- **The "not found" gate stops off-topic questions, not trick ones.** SQuAD v2's unanswerable questions were written to sit right next to a real paragraph on the same topic, so the re-ranker rates them highly and almost all of them get past the gate (see the table above). A gate strict enough to catch them also turned away ordinary questions people really ask, like "how much did it cost?". So the gate is set to let nearly every real question through and only stop questions that have nothing to do with your files. Catching the trick questions is left to the model's own refusal, and the table shows it rarely manages it. That's the weakest result here, and I'd rather say so.
+- **Embeddings alone lose to BM25 on SQuAD, and fusion alone barely beats it.** SQuAD questions were written by people looking at the paragraph, so they share many exact words with it. The gap between hybrid and BM25 there is inside the noise; only the re-ranker's gain clearly isn't. I wouldn't have known that from averages alone, which is why the intervals are in the table.
+- **The "not found" gate is a safety net, not a filter.** It's set to let nearly every real question through, because a stricter one turned away ordinary questions people really ask, like "how much did it cost?". The price is that it stops only about half of questions about the wrong article, and almost none of SQuAD v2's trick questions, which were written to sit right next to a real paragraph on the same topic. The rest is left to the model's own refusal, and the tables show it rarely refuses. That's the weakest result here, and I'd rather say so.
 - **Benchmark wording isn't how people talk.** SQuAD questions reuse the paragraph's words, so every score looks great on them. Real questions are paraphrased and score much lower. My first gate was tuned on SQuAD and refused normal questions in the app. The gate is now calibrated on held-out questions, never the ones the benchmark scores.
 - **Small servers change the engineering.** On a 512 MB server, attention memory (batch size times tokens squared) decides how many chunks the model can read at once. Batches of 4 fit; batches of 32 crashed. The results are the same; only the speed changes.
 - **Follow-up questions need the conversation.** "What kind of regret?" can't be searched on its own. The app rewrites follow-ups into standalone questions using the last few turns, then searches with both versions.
