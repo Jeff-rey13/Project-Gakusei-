@@ -22,6 +22,16 @@ What makes it different from a typical "chat with your PDF" demo:
 - **Honest "not found".** A calibrated score threshold skips the model entirely when no passage is relevant.
 - **Code finds facts; the model writes words.** Counting questions, document diffs, scores and page numbers are computed in Python.
 
+## Why I built this
+
+I started using Google's NotebookLM for my own notes and got a bit hooked. You drop in a few files, ask something, and the answer comes back with little numbered citations that take you straight to the source. It felt like magic, which honestly annoyed me, because I had no idea how it worked.
+
+So I tried building my own, to see how far I could get with retrieval-augmented generation (RAG) and models I could actually run. I wanted it to work two ways. On my laptop, with a small model through Ollama, so nothing ever leaves the machine. And online, with a bigger hosted model, so anyone can try it without installing anything.
+
+What surprised me is how little of the work is the model. Finding the right paragraph and checking that a quote really is on the page are plain code, and that's where most of my bugs lived. My first "not found" cut-off was tuned on benchmark questions that reuse the document's own wording, so it happily refused normal questions like "how much did it cost?". The benchmark looked great. The app felt dumb. That one bug taught me more about RAG than anything I read beforehand.
+
+It's also why there's a benchmark here at all. I wanted to know, with numbers, whether the fancier retrieval methods actually beat plain keyword search instead of assuming they do. Mostly they do. The results are below, the unflattering ones included.
+
 ## Two ways to use it
 
 | | **Try it online** | **Run it on your own computer** |
@@ -125,7 +135,7 @@ Every design choice, with the alternative and the reason, is in [docs/DECISIONS.
 
 ## Security
 
-The threat model and defences are in [SECURITY.md](SECURITY.md#threat-model) and [SECURITY.md](SECURITY.md). Automated attack tests in [tests/security/](tests/security/) cover:
+The threat model and defences are in [SECURITY.md](SECURITY.md#threat-model). Automated attack tests in [tests/security/](tests/security/) cover:
 
 | Attack | Defence tested |
 |---|---|
