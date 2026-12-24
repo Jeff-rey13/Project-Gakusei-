@@ -19,9 +19,3 @@ body:
     id: alternatives
     attributes:
       label: Alternatives considered
-  - type: checkboxes
-    id: help
-    attributes:
-      label: Contributing
-      options:
-        - label: I'd like to work on this myself

@@ -306,9 +306,9 @@ make bench    # writes results/*.csv and regenerates the tables above
 
 Samples are fixed with seed 42, the answer model runs at temperature 0 with a fixed seed, and every dependency is pinned. On similar hardware, retrieval numbers should match exactly and answer numbers within about one percentage point (local models aren't bit-for-bit deterministic). The machine behind the published numbers is recorded in [results/README.md](results/README.md). The full answer benchmark makes about 4,000 model calls; replies are cached in `data/cache/` so an interrupted run resumes.
 
-## Contributing
+## Feedback
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Third-party licences are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+This is a personal project, so I'm not taking pull requests. Bug reports and ideas are welcome as [issues](https://github.com/Jeff-rey13/Project-Gakusei-/issues). Third-party licences are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Licence
 
