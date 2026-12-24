@@ -1,0 +1,24 @@
+check,comparison,metric,value,ci_low,ci_high,n
+retrieval squad_v1,embeddings - bm25,recall@1,-0.074,-0.1161,-0.028,500
+retrieval squad_v1,embeddings - bm25,mrr@10,-0.0491,-0.0801,-0.0174,500
+retrieval squad_v1,hybrid - bm25,recall@1,0.008,-0.024,0.042,500
+retrieval squad_v1,hybrid - bm25,mrr@10,0.0187,-0.0026,0.0399,500
+retrieval squad_v1,rerank - bm25,recall@1,0.112,0.08,0.146,500
+retrieval squad_v1,rerank - bm25,mrr@10,0.0881,0.0652,0.1118,500
+retrieval squad_v1,rerank - hybrid,recall@1,0.104,0.072,0.136,500
+retrieval squad_v1,rerank - hybrid,mrr@10,0.0694,0.0483,0.0897,500
+answers squad_v1,rerank - bm25,f1,0.0549,0.0309,0.0776,500
+answers squad_v1,rerank - bm25,exact_match,0.048,0.018,0.078,500
+answers squad_v1,rerank - hybrid,f1,0.0301,0.0071,0.0521,500
+answers squad_v1,rerank - hybrid,exact_match,0.028,0.0,0.054,500
+quote check,quotes verified,f1,0.6237,0.5918,0.658,481
+quote check,quotes failed,f1,0.489,0.2942,0.684,18
+not found,question vs other articles,refused,0.476,0.43,0.52,500
+retrieval scifact,embeddings - bm25,recall@1,0.0359,-0.0079,0.0798,300
+retrieval scifact,embeddings - bm25,mrr@10,0.0297,-0.0057,0.0656,300
+retrieval scifact,hybrid - bm25,recall@1,0.0209,-0.0133,0.0547,300
+retrieval scifact,hybrid - bm25,mrr@10,0.0312,0.0071,0.0549,300
+retrieval scifact,rerank - bm25,recall@1,0.0157,-0.0288,0.0618,300
+retrieval scifact,rerank - bm25,mrr@10,0.0155,-0.0166,0.0502,300
+retrieval scifact,rerank - hybrid,recall@1,-0.0053,-0.0455,0.0389,300
+retrieval scifact,rerank - hybrid,mrr@10,-0.0157,-0.0473,0.0171,300

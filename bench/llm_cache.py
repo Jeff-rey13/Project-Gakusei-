@@ -23,8 +23,14 @@ class CachedLLM:
                 entry = json.loads(line)
                 self._replies[entry["key"]] = entry["reply"]
 
+    def key(self, system: str, user: str) -> str:
+        return hashlib.sha256(f"{self.name}\0{system}\0{user}".encode()).hexdigest()
+
+    def cached(self, system: str, user: str) -> str | None:
+        return self._replies.get(self.key(system, user))
+
     def generate(self, system: str, user: str) -> str:
-        key = hashlib.sha256(f"{self.name}\0{system}\0{user}".encode()).hexdigest()
+        key = self.key(system, user)
         if not self._fresh and key in self._replies:
             return self._replies[key]
         reply = self.llm.generate(system, user)

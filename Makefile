@@ -27,6 +27,7 @@ data:
 ## Full benchmark; writes results/*.csv
 bench:
 	uv run python -m bench
+	uv run python -m bench.evidence
 	uv run python -m bench.report
 
 lint:
