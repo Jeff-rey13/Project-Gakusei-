@@ -27,8 +27,18 @@ _OVERVIEW = re.compile(
     rf"|\bwhat\s+(?:does|do)\s+(?:this|these|the|my)\s+{_DOC}\s+(?:say|cover|contain)\b",
     re.IGNORECASE,
 )
-# The app keeps no chat history, so a bare follow-up like "more detailed" has
-# nothing to search for. The opening passages are the best guess at "more".
+# Title pages and bylines sit at the start of a file, where search rarely looks.
+_WORK = rf"(?:{_DOC}|books?|novels?|articles?|essays?|stor(?:y|ies))"
+_FRONT_MATTER = re.compile(
+    r"\bwho\s+(?:wrote|authored)\s+(?:this|these|it)\b|\bwho\s+(?:is|are)\s+the\s+authors?\W*$"
+    rf"|\bwho\s+(?:wrote|authored)\s+(?:the|my)\s+{_WORK}\W*$"
+    rf"|\bauthors?\s+of\s+(?:this|these|it\b|(?:the|my)\s+{_WORK}\b)"
+    rf"|\bwhat(?:'s|\s+is)\s+the\s+(?:title|name)\s+of\s+(?:this|the|my)\s+{_WORK}\b"
+    rf"|\b(?:this|the|my)\s+{_WORK}(?:'s)?\s+(?:title|author)s?\b",
+    re.IGNORECASE,
+)
+# With history, follow-ups are rewritten before they get here. Without it, a bare
+# "more detailed" has nothing to search for, so the opening passages are the best guess.
 _FOLLOW_UP = re.compile(
     r"^\W*(?:(?:give\s+me\s+|i\s+want\s+)?(?:more|more\s+detail(?:s|ed)?|in\s+(?:more\s+)?detail"
     r"|elaborate|tell\s+me\s+more|go\s+on|continue|explain\s+(?:more|further))"
@@ -94,7 +104,7 @@ _DOC_WORD = re.compile(rf"{_DOC}$")
 
 
 def is_overview(question: str) -> bool:
-    if _OVERVIEW.search(question) or _FOLLOW_UP.match(question):
+    if any(p.search(question) for p in (_OVERVIEW, _FRONT_MATTER)) or _FOLLOW_UP.match(question):
         return True
     words = re.findall(r"[a-z]+", question.lower())
     docs = [w for w in words if _DOC_WORD.match(w)]

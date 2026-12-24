@@ -29,6 +29,11 @@ def test_inventory_questions(question: str) -> None:
         "more detailed",
         "tell me more please",
         "i want the source to summarised deatiled explanation",
+        "Who wrote this?",
+        "who is the author",
+        "who's the author of this novel?",
+        "What's the title of this book?",
+        "what is the document's title",
     ],
 )
 def test_overview_questions(question: str) -> None:
@@ -42,6 +47,8 @@ def test_overview_questions(question: str) -> None:
         "When do owls hunt?",
         "What does the owl eat?",
         "Which file mentions pricing?",
+        "Who wrote the letter to the council?",
+        "What is the title of chapter 3?",
     ],
 )
 def test_ordinary_questions_go_to_search(question: str) -> None:
