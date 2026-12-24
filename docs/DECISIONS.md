@@ -129,3 +129,7 @@ Chosen: the deployed image runs both models from their official ONNX exports wit
 ## 32. Follow-ups are rewritten into standalone questions
 
 Chosen: the web app sends the last three turns with each question; a versioned prompt (`rewrite/v1`) has the model turn a follow-up like "what kind of financial regret?" into a short standalone question, and the API searches with both the original and the rewrite, letting the gate judge whichever found the better passage. Alternative: pass the whole chat to the answer model, or keep the app stateless. Why: the words a follow-up needs live in the previous answer, not in the question, so search alone can't find them; rewriting keeps retrieval, the gate and the quote check exactly as they were, and costs one extra model call only when there is history.
+
+## 33. ONNX runs four items at a time
+
+Chosen: the deployed models embed and re-rank four texts per call. Alternative: batches of 32, which is faster. Why: attention memory grows with batch size times tokens squared; on a 51-chunk book, batch 32 peaked at 630 MB and Render killed the process on the first real upload, while batch 4 peaked at 407 MB. It costs about a second per book and a quarter of a second per question, and the vectors and scores are the same.

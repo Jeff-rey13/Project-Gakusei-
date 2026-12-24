@@ -21,6 +21,7 @@ _QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
 
 _MAX_TOKENS = 512
+_ONNX_BATCH = 4
 
 
 def _backend() -> str:
@@ -47,8 +48,19 @@ class _OnnxModel:
         )
         self._inputs = {i.name for i in self._session.get_inputs()}
 
-    def run(self, batch: list[Any]) -> NDArray[np.float32]:
-        """First output for a batch of texts or (query, passage) pairs."""
+    def first(self, items: list[Any]) -> NDArray[np.float32]:
+        """Position 0 of the first output per item: BGE's [CLS] vector, the cross-encoder's logit.
+
+        Runs a few items at a time. Attention memory grows with batch x tokens², so
+        32 full chunks at once is a few hundred MB, enough to get the process killed
+        on a 512 MB host.
+        """
+        step = _ONNX_BATCH
+        return np.concatenate(
+            [self._run(items[i : i + step])[:, 0] for i in range(0, len(items), step)]
+        )
+
+    def _run(self, batch: list[Any]) -> NDArray[np.float32]:
         encoded = self._tokenizer.encode_batch(batch)
         feed = {
             "input_ids": np.array([e.ids for e in encoded], dtype=np.int64),
@@ -88,8 +100,7 @@ class OnnxBgeEncoder:
         if not texts:
             return np.zeros((0, 384), dtype=np.float32)
         # BGE pools with the [CLS] token, the first position of the last hidden state.
-        batches = (texts[i : i + 32] for i in range(0, len(texts), 32))
-        cls = np.concatenate([self._model.run(batch)[:, 0] for batch in batches])
+        cls = self._model.first(texts)
         unit: NDArray[np.float32] = cls / np.linalg.norm(cls, axis=1, keepdims=True)
         return unit
 
@@ -124,7 +135,7 @@ class OnnxMiniLMScorer:
     def score(self, query: str, passages: list[str]) -> list[float]:
         if not passages:
             return []
-        return [float(s) for s in self._model.run([(query, p) for p in passages])[:, 0]]
+        return [float(s) for s in self._model.first([(query, p) for p in passages])]
 
 
 @cache
