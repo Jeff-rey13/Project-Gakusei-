@@ -7,7 +7,7 @@
 <p align="center">Ask your documents. Every answer cites the page and the exact quote.</p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence"></a>
+  <img src="https://img.shields.io/badge/personal-project-blue" alt="Personal project">
   <img src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white" alt="FastAPI">
   <img src="https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs" alt="Next.js 16">
@@ -123,6 +123,8 @@ The answer scores in [Results](#results) were measured with the local `qwen3:4b`
 
 _Answered_ is the share of questions the app answered rather than declining; _quotes verified_ is the share of those answers whose quote was found word for word.
 
+Exact match is strict: an answer counts only if it matches SQuAD's reference word for word, so "in the 1980s" scores zero against "the 1980s". A 4B model often gives the right answer in its own words, so token F1, and how close it gets to the ceiling, is the fairer measure. With hybrid + re-ranker retrieval the model reaches 92% of the F1 it gets when handed the gold paragraph directly.
+
 ### Saying "not found"
 
 SQuAD v2 unanswerable questions (200): lower is better.
@@ -215,7 +217,7 @@ question ──► BM25 ─┐                                                  
 
 Every design choice, with the alternative and the reason, is in [docs/DECISIONS.md](docs/DECISIONS.md).
 
-## What we learned
+## What I learned
 
 - **The re-ranker is the biggest single win on general questions, and no win on scientific claims.** It was trained on web search queries (MS MARCO); SciFact's claims use specialised wording it hasn't seen, so hybrid fusion does as well or better there.
 - **Embeddings alone lose to BM25 on SQuAD, and fusion alone barely beats it.** SQuAD questions were written by people looking at the paragraph, so they share many exact words with it. The gap between hybrid and BM25 there is inside the noise; only the re-ranker's gain clearly isn't. I wouldn't have known that from averages alone, which is why the intervals are in the table.
@@ -234,7 +236,7 @@ Every design choice, with the alternative and the reason, is in [docs/DECISIONS.
 - DOCX page numbers follow the page breaks Word saved, which can drift from what you see if the file was edited elsewhere.
 - Questions that need the whole document are answered only for counting a specific term; others get an honest "needs the whole document" reply.
 - Answers come only from the text inside your files. An author's name that appears only in the file name, not in the document, isn't found.
-- Trick questions that sit right next to a real answer (SQuAD v2 style) usually get answered when they shouldn't be; see [What we learned](#what-we-learned).
+- Trick questions that sit right next to a real answer (SQuAD v2 style) usually get answered when they shouldn't be; see [What I learned](#what-i-learned).
 - The live demo runs on a free server with 0.1 CPU and 512 MB. It's slow, it sleeps when idle, and large files can time out. It keeps files in memory for at most 24 hours, with low rate limits. Don't upload confidential or personal data; run it locally instead.
 
 ## Security
@@ -310,4 +312,4 @@ This is a personal project, so I'm not taking pull requests. Bug reports and ide
 
 ## Licence
 
-[MIT](LICENSE)
+This is my personal project, and all rights are reserved. You're welcome to read the code and run it on your own computer to try it; please don't copy or reuse it without asking. See [LICENSE](LICENSE).

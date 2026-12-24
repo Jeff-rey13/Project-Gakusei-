@@ -105,18 +105,29 @@ def answers_section(rows: list[Row]) -> str:
         ]
         for r in bounds
     ]
-    return "\n".join(
-        [
-            f"### Answers (SQuAD v1.1, {methods[0]['questions']} questions, "
-            f"top {methods[0]['k']} passages)",
-            "",
-            table(["Method", "Exact match", "Token F1", "Answered", "Quotes verified"], body),
-            "",
-            "_Answered_ is the share of questions the app answered rather than declining; "
-            "_quotes verified_ is the share of those answers whose quote was found word for word.",
-            "",
-        ]
-    )
+    lines = [
+        f"### Answers (SQuAD v1.1, {methods[0]['questions']} questions, "
+        f"top {methods[0]['k']} passages)",
+        "",
+        table(["Method", "Exact match", "Token F1", "Answered", "Quotes verified"], body),
+        "",
+        "_Answered_ is the share of questions the app answered rather than declining; "
+        "_quotes verified_ is the share of those answers whose quote was found word for word.",
+        "",
+        "Exact match is strict: an answer counts only if it matches SQuAD's reference word for "
+        'word, so "in the 1980s" scores zero against "the 1980s". A 4B model often gives the '
+        "right answer in its own words, so token F1, and how close it gets to the ceiling, is "
+        "the fairer measure.",
+    ]
+    ceiling = next((r for r in bounds if r["method"] == "gold"), None)
+    if ceiling:
+        top = max(methods, key=lambda r: float(r["f1"]))
+        share = float(top["f1"]) / float(ceiling["f1"])
+        lines[-1] += (
+            f" With {METHOD_NAMES[top['method']].lower()} retrieval the model reaches "
+            f"{share:.0%} of the F1 it gets when handed the gold paragraph directly."
+        )
+    return "\n".join([*lines, ""])
 
 
 def honesty_section(unanswerable: list[Row] | None, threshold: list[Row] | None) -> str:
