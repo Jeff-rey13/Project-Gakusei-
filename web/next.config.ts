@@ -21,6 +21,11 @@ const csp = [
 const nextConfig: NextConfig = {
   // A self-contained server for the Docker image; Vercel ignores it.
   output: "standalone",
+  experimental: {
+    // The rewrite proxy hangs up after 30 s by default; a local model on a laptop CPU
+    // can take longer than that to summarise five passages.
+    proxyTimeout: 300_000,
+  },
   // The browser only ever talks to this origin; /api is forwarded to the backend,
   // which keeps the SameSite=Strict session cookie first-party.
   async rewrites() {
