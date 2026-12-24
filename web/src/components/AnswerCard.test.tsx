@@ -10,6 +10,7 @@ const answer: Answer = {
   working: { rerank: [{ chunk_id: "c", file_name: "owls.pdf", page: 4, text: "<b>bold?</b>", score: 3.2 }] },
   used_method: "rerank",
   cached: false,
+  searched_for: null,
 };
 
 describe("AnswerCard", () => {

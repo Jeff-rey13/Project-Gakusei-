@@ -40,7 +40,10 @@ export type Answer = {
   working: Record<string, Passage[]>;
   used_method: string | null;
   cached: boolean;
+  searched_for: string | null;
 };
+
+export type HistoryTurn = { question: string; answer: string };
 
 export type Comparison = {
   identical: boolean;
@@ -74,7 +77,8 @@ export const api = {
   },
   remove: (id: string) => call<void>(`/files/${encodeURIComponent(id)}`, { method: "DELETE" }),
   removeAll: () => call<void>("/files", { method: "DELETE" }),
-  ask: (question: string, fileIds: string[]) => call<Answer>("/ask", json({ question, file_ids: fileIds })),
+  ask: (question: string, fileIds: string[], history: HistoryTurn[]) =>
+    call<Answer>("/ask", json({ question, file_ids: fileIds, history })),
   compare: (fileA: string, fileB: string) => call<Comparison>("/compare", json({ file_a: fileA, file_b: fileB })),
   contentUrl: (id: string) => `/api/files/${encodeURIComponent(id)}/content`,
 };

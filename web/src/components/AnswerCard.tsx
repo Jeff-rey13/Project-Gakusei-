@@ -100,6 +100,11 @@ export function AnswerCard({ question, answer, onOpenCitation }: Props) {
             Top passages from each retrieval method. The answer used{" "}
             <strong>{METHOD_LABELS[answer.used_method ?? ""] ?? answer.used_method}</strong>.
           </p>
+          {answer.searched_for && (
+            <p className="mt-1 text-xs text-muted">
+              Read as a follow-up and searched for: <q className="text-ink">{answer.searched_for}</q>
+            </p>
+          )}
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             {Object.entries(answer.working).map(([method, passages]) => (
               <section

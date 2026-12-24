@@ -125,3 +125,7 @@ Chosen: frosted panels (24px blur, 30% tint) over soft navy, amber and teal shap
 ## 31. ONNX Runtime for the deployed API, PyTorch for the benchmark
 
 Chosen: the deployed image runs both models from their official ONNX exports with onnxruntime and the fast tokenizer, without PyTorch. Alternative: ship sentence-transformers on PyTorch everywhere, or pay for a bigger host. Why: Hugging Face now charges for Docker Spaces and Render's free tier has 512 MB; with PyTorch the API used 677 MB, with ONNX 397 MB. A parity check on 50 SQuAD questions gave the same top-1 and top-10 passages and re-ranker scores within 1e-5, so the benchmark (still run on PyTorch) describes what the live app does.
+
+## 32. Follow-ups are rewritten into standalone questions
+
+Chosen: the web app sends the last three turns with each question; a versioned prompt (`rewrite/v1`) has the model turn a follow-up like "what kind of financial regret?" into a short standalone question, and the API searches with both the original and the rewrite, letting the gate judge whichever found the better passage. Alternative: pass the whole chat to the answer model, or keep the app stateless. Why: the words a follow-up needs live in the previous answer, not in the question, so search alone can't find them; rewriting keeps retrieval, the gate and the quote check exactly as they were, and costs one extra model call only when there is history.

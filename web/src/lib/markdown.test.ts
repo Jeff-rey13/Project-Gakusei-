@@ -9,6 +9,7 @@ const answer: Answer = {
   working: {},
   used_method: "rerank",
   cached: false,
+  searched_for: null,
 };
 
 describe("answerToMarkdown", () => {

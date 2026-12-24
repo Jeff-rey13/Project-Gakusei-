@@ -170,3 +170,24 @@ def test_questions_about_the_files_are_answered_in_code(
     assert body["status"] == "counted"
     assert body["text"] == "You have 2 sources selected: owls.txt (1 page) and tea.txt (1 page)."
     assert model.calls == []
+
+
+def test_follow_ups_are_searched_as_rewritten(client: TestClient, model: ScriptedLLM) -> None:
+    def reply(user: str) -> str:
+        if "Latest question:" in user:
+            return json.dumps({"question": "when does the owl hunt"})
+        return json.dumps(
+            {
+                "answer": "At night [1].",
+                "short_answer": "night",
+                "citations": [{"passage": 1, "quote": "The owl hunts at night."}],
+            }
+        )
+
+    model.reply = reply
+    upload(client, "owls.txt", OWL_PAGE.encode())
+    history = [{"question": "tell me about owls", "answer": "Owls hunt [1]."}]
+    body = client.post("/api/ask", json={"question": "and when?", "history": history}).json()
+    assert body["status"] == "answered"
+    assert body["searched_for"] == "when does the owl hunt"
+    assert "Question: when does the owl hunt" in model.calls[-1]

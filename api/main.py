@@ -19,6 +19,7 @@ from api.sessions import MAX_FILE_BYTES, MAX_FILES, MAX_PAGES, Session, SessionS
 from engine.answer import NOT_FOUND, Answer, answer, is_answerable
 from engine.chunking import Chunk, chunk_pages
 from engine.compare import diff, document_lines, explain
+from engine.followup import Turn, standalone
 from engine.fulltext import NEEDS_WHOLE_DOCUMENT, count_term, needs_whole_document
 from engine.llm import LLM, LLMError
 from engine.loaders import FileKind, Page, page_warnings, sniff
@@ -37,6 +38,7 @@ TOP_K = 5
 SHOWN_PER_METHOD = 3
 QUESTIONS_PER_HOUR = 20
 ANSWER_PROMPT = load_prompt("answer", 2)
+REWRITE_PROMPT = load_prompt("rewrite", 1)
 
 
 @dataclass
@@ -88,9 +90,16 @@ class PassageOut(BaseModel):
     score: float
 
 
+class TurnIn(BaseModel):
+    question: str = Field(max_length=500)
+    answer: str = Field(max_length=4000)
+
+
 class AskIn(BaseModel):
     question: str = Field(min_length=1, max_length=500)
     file_ids: list[str] | None = None
+    # Earlier turns, oldest first, so follow-ups like "explain that" can be searched.
+    history: list[TurnIn] = Field(default=[], max_length=10)
 
 
 class AskOut(BaseModel):
@@ -102,6 +111,8 @@ class AskOut(BaseModel):
     working: dict[str, list[PassageOut]] = {}
     used_method: str | None = None
     cached: bool = False
+    # What was searched for when a follow-up was rewritten; None when it was the question itself.
+    searched_for: str | None = None
 
 
 class CompareIn(BaseModel):
@@ -252,11 +263,11 @@ def create_app(services: Services | None = None) -> FastAPI:
             passages: list[Chunk], working: dict[str, list[PassageOut]], method: str | None
         ) -> AskOut:
             llm = svc.llm()
-            key = (question.lower(), tuple(c.id for c in passages), ANSWER_PROMPT.id, llm.name)
+            key = (query.lower(), tuple(c.id for c in passages), ANSWER_PROMPT.id, llm.name)
             cached = key in s.answers
             if not cached:
                 try:
-                    s.answers[key] = answer(question, passages, llm, ANSWER_PROMPT)
+                    s.answers[key] = answer(query, passages, llm, ANSWER_PROMPT)
                 except LLMError as exc:
                     log.warning("answer model error: %s", type(exc).__name__)
                     raise HTTPException(503, "The answer model is unavailable right now.") from exc
@@ -270,18 +281,28 @@ def create_app(services: Services | None = None) -> FastAPI:
                 working=working,
                 used_method=method,
                 cached=cached,
+                searched_for=query if query != question else None,
             )
 
         if is_inventory(question):
             return AskOut(status="counted", text=inventory([(f.name, len(f.pages)) for f in files]))
-        if is_overview(question):
+
+        query = question
+        if body.history:
+            turns = [Turn(t.question, t.answer) for t in body.history]
+            try:
+                query = standalone(question, turns, svc.llm(), REWRITE_PROMPT)
+            except LLMError as exc:
+                log.warning("rewrite model error: %s", type(exc).__name__)
+
+        if is_overview(query):
             opening = opening_chunks([f.chunks for f in files])
             if not opening:
                 return AskOut(status="not_found", text="The selected files have no readable text.")
             return respond(opening, {}, None)
 
-        if needs_whole_document(question):
-            counted = count_term(question, [(f.name, p) for f in files for p in f.pages])
+        if needs_whole_document(query):
+            counted = count_term(query, [(f.name, p) for f in files for p in f.pages])
             if counted:
                 return AskOut(status="counted", text=counted.summary())
             return AskOut(status="needs_whole_document", text=NEEDS_WHOLE_DOCUMENT)
@@ -290,7 +311,9 @@ def create_app(services: Services | None = None) -> FastAPI:
         if not chunks:
             return AskOut(status="not_found", text="The selected files have no readable text.")
         methods = _methods(files, svc)
-        working = methods.search_all(question, TOP_K)
+        # Search with the user's words and the rewrite; the gate judges whichever found more.
+        runs = [methods.search_all(q, TOP_K) for q in dict.fromkeys((question, query))]
+        working = max(runs, key=lambda w: w["rerank"][0].score if w["rerank"] else float("-inf"))
         top = working["rerank"]
         shown: dict[str, list[PassageOut]] = {
             m: [_passage(chunks[h.id], h) for h in hits[:SHOWN_PER_METHOD]]

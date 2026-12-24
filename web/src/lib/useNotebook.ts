@@ -5,6 +5,9 @@ import { api, type Answer, type FileInfo } from "./api";
 
 export type Turn = { id: number; question: string; answer: Answer };
 
+// Enough context for "explain that" without sending the whole chat every time.
+const HISTORY_TURNS = 3;
+
 /** Everything the three panels share: the session's files, which are searched, and the chat. */
 export function useNotebook() {
   const [files, setFiles] = useState<FileInfo[]>([]);
@@ -77,7 +80,10 @@ export function useNotebook() {
     attempt(async () => {
       setPending(question);
       try {
-        const answer = await api.ask(question, [...selected]);
+        const history = turns
+          .slice(-HISTORY_TURNS)
+          .map((t) => ({ question: t.question, answer: t.answer.text }));
+        const answer = await api.ask(question, [...selected], history);
         setTurns((prev) => [...prev, { id: prev.length, question, answer }]);
       } finally {
         setPending(null);
