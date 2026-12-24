@@ -53,11 +53,17 @@ export type Comparison = {
 
 export class ApiError extends Error {}
 
+// The hosted demo runs on a free 0.1 CPU server that sleeps, restarts and times out.
+const SERVER_BUSY =
+  "The free demo server is waking up or too busy for this file. Wait a minute and try a " +
+  "smaller file, or run Gakusei on your own computer for full speed.";
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, { credentials: "same-origin", ...init });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    throw new ApiError(body?.detail ?? `Request failed (${response.status}).`);
+    const fallback = response.status >= 502 ? SERVER_BUSY : `Request failed (${response.status}).`;
+    throw new ApiError(body?.detail ?? fallback);
   }
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
